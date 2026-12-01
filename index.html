@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STILL STRENGTH｜靜力健身</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg-base: #F4F2EE;
+      --bg-card: #FAF9F6;
+      --border-line: #E2DFD9;
+      --text-main: #1E1E1C;
+      --text-sub: #7A766F;
+      --accent-dark: #2C2B29;
+      --accent-olive: #565248;
+      --accent-soft: #E9E6DF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Noto Sans TC', sans-serif;
+      line-height: 1.6;
+      padding-bottom: 84px;
+    }
+
+    .font-en {
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-base);
+      border-bottom: 1px solid var(--border-line);
+      padding: 16px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.08em;
+    }
+
+    .mode-switch-btn {
+      background: var(--accent-dark);
+      color: #FAF9F6;
+      border: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Family Member Switcher Bar */
+    .family-bar {
+      background-color: var(--accent-soft);
+      border-bottom: 1px solid var(--border-line);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .family-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .family-pill {
+      padding: 5px 14px;
+      border: 1px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .family-pill.active {
+      background: var(--accent-dark);
+      color: #FAF9F6;
+      border-color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    /* Container */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Date Pills */
+    .date-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .date-scroll::-webkit-scrollbar { display: none; }
+
+    .date-pill {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border: 1px solid var(--border-line);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .date-pill.active {
+      background: var(--accent-dark);
+      color: #FAF9F6;
+      border-color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    /* Workout Card */
+    .move-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .move-index {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-right: 6px;
+    }
+
+    .move-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .video-btn {
+      font-size: 11px;
+      color: var(--text-main);
+      border: 1px solid var(--text-main);
+      padding: 3px 8px;
+      border-radius: 3px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .metrics-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border-line);
+      border-bottom: 1px solid var(--border-line);
+      margin-bottom: 12px;
+    }
+
+    .metric-val {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .cue-box {
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .note-box {
+      font-size: 12px;
+      color: var(--text-sub);
+      background: var(--accent-soft);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    /* Tab 2: Package & Sessions */
+    .big-number-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .big-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 56px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .info-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      padding: 14px;
+      border-radius: 6px;
+    }
+
+    /* Forms & Inputs */
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-line);
+      background: #FFFFFF;
+      border-radius: 4px;
+      font-size: 14px;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent-dark);
+      color: #FAF9F6;
+      border: none;
+      padding: 13px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      border-radius: 4px;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-line);
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+    .badge-pending { background: #E2DFD9; color: #4A463F; }
+    .badge-approved { background: #2C2B29; color: #FAF9F6; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-line);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 14px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-item.active {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Evaluation Report Formatting */
+    .eval-text {
+      white-space: pre-line;
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--text-main);
+    }
+
+    /* Coach Focus Box (Coach Only) */
+    .coach-focus-hint {
+      font-size: 12px;
+      color: #565248;
+      background: #EFECE6;
+      padding: 6px 10px;
+      border-left: 3px solid #565248;
+      margin: 8px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .loader {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sub);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand-title">STILL STRENGTH</div>
+      <div class="brand-sub" id="headerSub">靜力健身｜個人專屬系統</div>
+    </div>
+    <button id="toggleCoachBtn" class="mode-switch-btn hidden" onclick="toggleMode()">切換教練模式</button>
+  </header>
+
+  <!-- Family Member Switcher (Auto-shown only when payer has 2+ family members) -->
+  <div id="familySwitcherBar" class="family-bar hidden">
+    <span class="family-label">切換成員：</span>
+    <div id="familyPillsContainer" style="display:flex;gap:6px;"></div>
+  </div>
+
+  <!-- Loading View -->
+  <div id="loadingView" class="loader">LOADING STUDIO DATA...</div>
+
+  <!-- First-Time Binding View -->
+  <div id="bindView" class="container hidden">
+    <div class="card">
+      <span class="section-label">MEMBER VERIFICATION</span>
+      <h3 style="margin: 0 0 8px;">首次啟用學員身分綁定</h3>
+      <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 16px;">
+        請輸入您的真實姓名與手機末三碼（家庭共用或一對二課程請輸入主約人資料），綁定後未來點開選單即可直接查看專屬課表。
+      </p>
+      <label>學員姓名（主約人）</label>
+      <input type="text" id="bindName" placeholder="例如：王怡倩" />
+      <label>手機末三碼</label>
+      <input type="tel" id="bindPhone" maxlength="3" placeholder="例如：892" />
+      <button class="btn-primary" onclick="submitBind()">完成綁定</button>
+    </div>
+  </div>
+
+  <!-- STUDENT VIEW (1.課表 > 2.課程與堂數 > 3.自主訓練申請 > 4.動作評估報告) -->
+  <div id="studentView" class="hidden">
+    
+    <!-- Tab 1: 訓練課表 -->
+    <div id="tab-workout" class="container tab-pane">
+      <span class="section-label">TRAINING LOGS</span>
+      <div id="workoutDatePills" class="date-scroll"></div>
+      <div id="workoutList"></div>
+    </div>
+
+    <!-- Tab 2: 課程與堂數 -->
+    <div id="tab-package" class="container tab-pane hidden">
+      <span class="section-label">MEMBERSHIP & SCHEDULE</span>
+      <div class="card big-number-box">
+        <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 6px;" id="pkgRemainingLabel">剩餘可用堂數</div>
+        <div class="big-num" id="pkgRemaining">--</div>
+        <div style="font-size: 12px; color: var(--text-sub); margin-top: 8px;" id="pkgPlanTag">常規課</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <span class="section-label">ASSIGNED COACH</span>
+          <div style="font-size: 16px; font-weight: 700;" id="pkgCoach">--</div>
+        </div>
+        <div class="info-cell">
+          <span class="section-label">TRAINEE</span>
+          <div style="font-size: 16px; font-weight: 700;" id="pkgName">--</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <span class="section-label">NEXT SESSION｜下一次正式預約</span>
+        <div class="font-en" style="font-size: 16px; font-weight: 600; margin-top: 4px;" id="pkgNextTime">尚未排定</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: 自主訓練申請 -->
+    <div id="tab-self" class="container tab-pane hidden">
+      <span class="section-label">SELF-PRACTICE RESERVATION</span>
+      
+      <div class="card">
+        <h4 style="margin: 0 0 8px;">申請自主訓練時段（整點制）</h4>
+        <p style="font-size: 12px; color: var(--text-sub); margin: 0 0 12px;">
+          開放時段為 10:00 – 21:00（每時段 1 小時）。目前申請成員：<strong id="spCurrentMemberName">--</strong>。
+        </p>
+        <label>希望日期</label>
+        <input type="date" id="spDate" />
+        
+        <label>志願時段 1（必填）</label>
+        <select id="spSlot1" class="hourly-select"></select>
+        
+        <label>志願時段 2（選填）</label>
+        <select id="spSlot2" class="hourly-select"></select>
+        
+        <label>志願時段 3（選填）</label>
+        <select id="spSlot3" class="hourly-select"></select>
+        
+        <button class="btn-primary" onclick="submitSelfPractice()">送出時段申請</button>
+      </div>
+
+      <span class="section-label" style="margin-top: 20px;">RECENT REQUESTS｜近期申請紀錄</span>
+      <div id="spHistoryList"></div>
+    </div>
+
+    <!-- Tab 4: 動作評估報告 -->
+    <div id="tab-eval" class="container tab-pane hidden">
+      <span class="section-label">MOVEMENT ASSESSMENT</span>
+      <div id="evalDatePills" class="date-scroll"></div>
+      <div id="evalContentBox"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('workout', this)">
+        <span>訓練課表</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('package', this)">
+        <span>課程與堂數</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('self', this)">
+        <span>自主訓練</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('eval', this)">
+        <span>動作評估</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- COACH VIEW (KAI & Vanessa Workspace) -->
+  <div id="coachView" class="container hidden">
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <button class="btn-secondary" style="flex:1;" onclick="switchCoachSub('builder')">快速排課系統</button>
+      <button class="btn-secondary" style="flex:1;" onclick="switchCoachSub('approval')">自主訓練審核 (<span id="pendingCount">0</span>)</button>
+    </div>
+
+    <!-- Sub 1: 快速排課 -->
+    <div id="coach-builder">
+      <div class="card">
+        <span class="section-label">COACH WORKSPACE</span>
+        <div style="display: flex; gap: 10px;">
+          <div style="flex: 1;">
+            <label style="margin-top:0;">篩選主責教練</label>
+            <select id="coachFilter" onchange="renderStudentOptions()">
+              <option value="ALL">全部學員</option>
+              <option value="KAI">KAI</option>
+              <option value="Vanessa">Vanessa</option>
+            </select>
+          </div>
+          <div style="flex: 1;">
+            <label style="margin-top:0;">執行教練</label>
+            <select id="execCoach">
+              <option value="KAI">KAI</option>
+              <option value="Vanessa">Vanessa</option>
+            </select>
+          </div>
+        </div>
+
+        <label>選擇上課學員（家庭成員請選實際上課人）</label>
+        <select id="coachStudentSelect"></select>
+
+        <label>上課日期</label>
+        <input type="date" id="coachWorkoutDate" />
+
+        <div style="margin-top: 14px; display: flex; gap: 8px;">
+          <button class="btn-secondary" style="flex: 1;" onclick="copyLastWorkout()">↻ 一鍵複製上週課表</button>
+          <button class="btn-secondary" onclick="addEmptyMoveRow()">+ 新增動作</button>
+        </div>
+      </div>
+
+      <div id="coachMoveCards"></div>
+      <button class="btn-primary" onclick="saveCoachWorkout()">儲存並同步課表至學員 LINE</button>
+    </div>
+
+    <!-- Sub 2: 自主訓練審核 -->
+    <div id="coach-approval" class="hidden">
+      <span class="section-label">PENDING SELF-PRACTICE REQUESTS</span>
+      <div id="pendingRequestsList"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 請填入部署後的設定 =================
+    const LIFF_ID = '請填入你的_LIFF_ID';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwZ7D7GnrPYfRv_z75GSvqL-kxZ36VLZsSG3cbhfktIa3NYj4JAIpKgIKH-wVxCTN-e8g/exec';
+
+    let currentUid = '';
+    let appData = null;
+    let currentMemberIdx = 0;
+    let coachData = null;
+    let isCoachMode = false;
+    let builderItems = [];
+
+    function initHourlySelects() {
+      const selects = document.querySelectorAll('.hourly-select');
+      selects.forEach((sel, idx) => {
+        let html = idx === 0 ? '<option value="">請選擇整點時段</option>' : '<option value="">不填寫</option>';
+        for (let h = 10; h <= 21; h++) {
+          const hourStr = String(h).padStart(2, '0') + ':00';
+          html += `<option value="${hourStr}">${hourStr} - ${String(h+1).padStart(2, '0')}:00</option>`;
+        }
+        sel.innerHTML = html;
+      });
+      document.getElementById('spDate').valueAsDate = new Date();
+      document.getElementById('coachWorkoutDate').valueAsDate = new Date();
+    }
+
+    async function main() {
+      initHourlySelects();
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+        const profile = await liff.getProfile();
+        currentUid = profile.userId;
+        await loadInitData();
+      } catch (err) {
+        document.getElementById('loadingView').innerText = '系統載入失敗，請確認 LIFF ID 與網路連線。';
+      }
+    }
+
+    async function loadInitData() {
+      const res = await fetch(`${GAS_API_URL}?action=init&uid=${encodeURIComponent(currentUid)}`);
+      appData = await res.json();
+      document.getElementById('loadingView').classList.add('hidden');
+
+      if (appData.isCoach) {
+        document.getElementById('toggleCoachBtn').classList.remove('hidden');
+      }
+
+      if (appData.status === 'unregistered') {
+        document.getElementById('bindView').classList.remove('hidden');
+      } else if (appData.members && appData.members.length > 0) {
+        setupFamilySwitcher();
+        renderStudentView(0);
+      } else if (appData.isCoach) {
+        toggleMode();
+      }
+    }
+
+    function setupFamilySwitcher() {
+      const members = appData.members;
+      const bar = document.getElementById('familySwitcherBar');
+      const container = document.getElementById('familyPillsContainer');
+      
+      if (members.length > 1) {
+        bar.classList.remove('hidden');
+        container.innerHTML = members.map((m, idx) => 
+          `<button class="family-pill ${idx===0?'active':''}" onclick="selectFamilyMember(${idx}, this)">${m.name}${m.isPrimary ? ' (主約人)' : ''}</button>`
+        ).join('');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function selectFamilyMember(idx, btnEl) {
+      document.querySelectorAll('.family-pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderStudentView(idx);
+    }
+
+    async function submitBind() {
+      const name = document.getElementById('bindName').value.trim();
+      const phoneLast3 = document.getElementById('bindPhone').value.trim();
+      if (!name || phoneLast3.length !== 3) {
+        alert('請完整輸入姓名與手機末三碼');
+        return;
+      }
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'bindStudent', uid: currentUid, name, phoneLast3 })
+      });
+      const result = await res.json();
+      if (result.status === 'ok') {
+        location.reload();
+      } else {
+        alert(result.message);
+      }
+    }
+
+    function renderStudentView(memberIdx) {
+      currentMemberIdx = memberIdx;
+      document.getElementById('studentView').classList.remove('hidden');
+      const m = appData.members[memberIdx];
+      document.getElementById('headerSub').innerText = `${m.name}｜${m.planType}`;
+
+      // 2. 課程與堂數
+      document.getElementById('pkgRemaining').innerText = m.remainingSessions;
+      document.getElementById('pkgRemainingLabel').innerText = m.isPrimary ? '剩餘可用堂數' : `共用剩餘堂數（主約人：${m.payerName}）`;
+      document.getElementById('pkgPlanTag').innerText = `方案類別：${m.planType}`;
+      document.getElementById('pkgCoach').innerText = m.coach;
+      document.getElementById('pkgName').innerText = m.name;
+      document.getElementById('pkgNextTime').innerText = m.nextAppointment;
+
+      // 3. 自主訓練申請人顯示
+      document.getElementById('spCurrentMemberName').innerText = m.name;
+
+      // 1. 訓練課表
+      renderWorkouts(m);
+
+      // 3. 自主訓練紀錄
+      renderSelfPractices(m);
+
+      // 4. 動作評估報告
+      renderEvaluations(m);
+    }
+
+    function renderWorkouts(member) {
+      const list = member.workouts || [];
+      const pillsEl = document.getElementById('workoutDatePills');
+      const boxEl = document.getElementById('workoutList');
+
+      if (list.length === 0) {
+        pillsEl.innerHTML = '';
+        boxEl.innerHTML = `<div class="card" style="color:var(--text-sub);text-align:center;">${member.name} 尚無訓練課表紀錄</div>`;
+        return;
+      }
+
+      const dates = [...new Set(list.map(w => w.date))];
+      pillsEl.innerHTML = dates.map((d, i) => 
+        `<button class="date-pill ${i===0?'active':''}" onclick="filterWorkoutByDate('${d}', this)">${d}</button>`
+      ).join('');
+
+      filterWorkoutByDate(dates[0], pillsEl.firstChild);
+    }
+
+    function filterWorkoutByDate(dateStr, btnEl) {
+      document.querySelectorAll('#workoutDatePills .date-pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const member = appData.members[currentMemberIdx];
+      const filtered = member.workouts.filter(w => w.date === dateStr);
+      document.getElementById('workoutList').innerHTML = filtered.map((w, idx) => `
+        <div class="card">
+          <div class="move-header">
+            <div>
+              <span class="move-index">${String(idx+1).padStart(2,'0')}</span>
+              <span class="move-name">${w.moveName}</span>
+            </div>
+            ${w.videoUrl ? `<a href="${w.videoUrl}" target="_blank" class="video-btn">觀看示範 ▶</a>` : ''}
+          </div>
+          <div class="metrics-row">
+            <div><span class="metric-val">${w.weight}</span><span class="metric-unit">kg</span></div>
+            <div style="color:var(--text-sub);">×</div>
+            <div><span class="metric-val">${w.reps}</span><span class="metric-unit">reps/s</span></div>
+            <div style="color:var(--text-sub);">×</div>
+            <div><span class="metric-val">${w.sets}</span><span class="metric-unit">sets</span></div>
+          </div>
+          ${w.cues ? `<div class="cue-box"><strong>口令：</strong>${w.cues}</div>` : ''}
+          ${w.note ? `<div class="note-box">教練備註：${w.note}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderSelfPractices(member) {
+      const list = member.selfPractices || [];
+      const el = document.getElementById('spHistoryList');
+      if (list.length === 0) {
+        el.innerHTML = '<div class="card" style="color:var(--text-sub);font-size:13px;">目前尚無自主訓練申請紀錄</div>';
+        return;
+      }
+      el.innerHTML = list.map(item => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong class="font-en">${item.targetDate}</strong>
+            <span class="badge ${item.status==='已核准'?'badge-approved':'badge-pending'}">${item.status}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-sub);">
+            申請志願：${item.slot1} ${item.slot2 ? '/ '+item.slot2 : ''} ${item.slot3 ? '/ '+item.slot3 : ''}
+          </div>
+          ${item.approvedSlot ? `<div style="font-size:14px;font-weight:700;margin-top:6px;">確認時段：${item.approvedSlot} (1小時)</div>` : ''}
+          ${item.coachReply ? `<div class="note-box">${item.coachReply}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function submitSelfPractice() {
+      const member = appData.members[currentMemberIdx];
+      const targetDate = document.getElementById('spDate').value;
+      const slot1 = document.getElementById('spSlot1').value;
+      const slot2 = document.getElementById('spSlot2').value;
+      const slot3 = document.getElementById('spSlot3').value;
+
+      if (!targetDate || !slot1) {
+        alert('請至少選擇希望日期與志願時段 1');
+        return;
+      }
+
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'submitSelfPractice',
+          studentName: member.name,
+          targetDate, slot1, slot2, slot3
+        })
+      });
+      const result = await res.json();
+      alert(result.message);
+      location.reload();
+    }
+
+    function renderEvaluations(member) {
+      const planType = String(member.planType || '');
+      const boxEl = document.getElementById('evalContentBox');
+      const pillsEl = document.getElementById('evalDatePills');
+
+      if (planType.includes('一對二')) {
+        pillsEl.innerHTML = '';
+        boxEl.innerHTML = `
+          <div class="card" style="padding: 28px 20px;">
+            <h4 style="margin:0 0 10px;">一對二雙人訓練方案</h4>
+            <p style="font-size:14px;color:var(--text-sub);line-height:1.8;margin:0;">
+              本方案為直接報名制雙人課程，教練將於課堂中依據兩位學員的現場動作表現即時微調指導，無獨立靜態評估報告。<br><br>
+              若希望進行完整的靜態排列與動態代償動作評估，歡迎向教練預約「單次動作評估體驗課」。
+            </p>
+          </div>`;
+        return;
+      }
+
+      const evals = member.evaluations || [];
+      if (evals.length === 0) {
+        pillsEl.innerHTML = '';
+        boxEl.innerHTML = `<div class="card" style="color:var(--text-sub);">${member.name} 尚無動作評估紀錄</div>`;
+        return;
+      }
+
+      pillsEl.innerHTML = evals.map((ev, i) => 
+        `<button class="date-pill ${i===0?'active':''}" onclick="showEvalIndex(${i}, this)">${ev.date}</button>`
+      ).join('');
+      showEvalIndex(0, pillsEl.firstChild);
+    }
+
+    function showEvalIndex(idx, btnEl) {
+      document.querySelectorAll('#evalDatePills .date-pill').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const ev = appData.members[currentMemberIdx].evaluations[idx];
+      document.getElementById('evalContentBox').innerHTML = `
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-line);">${ev.date}</div>
+          <div class="eval-text">${ev.report}</div>
+        </div>
+      `;
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    // ================= COACH MODE FUNCTIONS =================
+    async function toggleMode() {
+      isCoachMode = !isCoachMode;
+      if (isCoachMode) {
+        document.getElementById('studentView').classList.add('hidden');
+        document.getElementById('familySwitcherBar').classList.add('hidden');
+        document.getElementById('bindView').classList.add('hidden');
+        document.getElementById('coachView').classList.remove('hidden');
+        document.getElementById('toggleCoachBtn').innerText = '返回學員視角';
+        if (!coachData) {
+          const res = await fetch(`${GAS_API_URL}?action=getCoachData&uid=${encodeURIComponent(currentUid)}`);
+          coachData = await res.json();
+          renderStudentOptions();
+          renderPendingRequests();
+        }
+      } else {
+        document.getElementById('coachView').classList.add('hidden');
+        if (appData.members && appData.members.length > 1) {
+          document.getElementById('familySwitcherBar').classList.remove('hidden');
+        }
+        document.getElementById('studentView').classList.remove('hidden');
+        document.getElementById('toggleCoachBtn').innerText = '切換教練模式';
+      }
+    }
+
+    function switchCoachSub(sub) {
+      document.getElementById('coach-builder').classList.toggle('hidden', sub !== 'builder');
+      document.getElementById('coach-approval').classList.toggle('hidden', sub !== 'approval');
+    }
+
+    function renderStudentOptions() {
+      const filter = document.getElementById('coachFilter').value;
+      const list = coachData.students.filter(s => filter === 'ALL' || s.coach === filter);
+      document.getElementById('coachStudentSelect').innerHTML = list.map(s => {
+        const payerNote = s.payerName !== s.name ? `｜扣${s.payerName}` : '';
+        return `<option value="${s.name}">${s.name} (${s.planType}${payerNote} / 剩${s.remaining}堂)</option>`;
+      }).join('');
+    }
+
+    function copyLastWorkout() {
+      const studentName = document.getElementById('coachStudentSelect').value;
+      const studentWorkouts = coachData.allWorkouts.filter(w => w.studentName === studentName);
+      if (studentWorkouts.length === 0) {
+        alert('該學員尚無歷史課表可複製，請直接點擊「+ 新增動作」');
+        return;
+      }
+      const latestDate = studentWorkouts[studentWorkouts.length - 1].date;
+      const latestItems = studentWorkouts.filter(w => w.date === latestDate);
+      builderItems = latestItems.map(item => ({
+        moveName: item.moveName,
+        weight: item.weight,
+        reps: item.reps,
+        sets: item.sets,
+        note: item.note
+      }));
+      renderBuilderCards();
+    }
+
+    function addEmptyMoveRow() {
+      const defaultMove = coachData.moves[0] ? coachData.moves[0].name : '';
+      builderItems.push({ moveName: defaultMove, weight: '', reps: '10', sets: '3', note: '' });
+      renderBuilderCards();
+    }
+
+    function renderBuilderCards() {
+      const moveOptionsHtml = (selected) => coachData.moves.map(m => 
+        `<option value="${m.name}" ${m.name===selected?'selected':''}>[${m.category}] ${m.name}</option>`
+      ).join('');
+
+      document.getElementById('coachMoveCards').innerHTML = builderItems.map((item, idx) => {
+        const moveObj = coachData.moves.find(m => m.name === item.moveName) || {};
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="section-label" style="margin:0;">EXERCISE ${idx+1}</span>
+              <button style="background:none;border:none;color:#999;font-size:12px;" onclick="removeBuilderItem(${idx})">移除</button>
+            </div>
+            <select style="margin-top:6px;" onchange="updateBuilderMove(${idx}, this.value)">
+              ${moveOptionsHtml(item.moveName)}
+            </select>
+            ${moveObj.focus ? `<div class="coach-focus-hint">觀察重點（僅教練可見）：${moveObj.focus}</div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;">
+              <div>
+                <label style="margin-top:0;">重量 (kg)</label>
+                <input type="text" value="${item.weight}" onchange="builderItems[${idx}].weight=this.value" placeholder="如 50 或 30/50" />
+              </div>
+              <div>
+                <label style="margin-top:0;">次數/秒</label>
+                <input type="text" value="${item.reps}" onchange="builderItems[${idx}].reps=this.value" />
+              </div>
+              <div>
+                <label style="margin-top:0;">組數</label>
+                <input type="text" value="${item.sets}" onchange="builderItems[${idx}].sets=this.value" />
+              </div>
+            </div>
+            <label>課堂備註（語音/文字）</label>
+            <input type="text" value="${item.note}" onchange="builderItems[${idx}].note=this.value" placeholder="輸入動作微調提示..." />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBuilderMove(idx, newName) {
+      builderItems[idx].moveName = newName;
+      renderBuilderCards();
+    }
+
+    function removeBuilderItem(idx) {
+      builderItems.splice(idx, 1);
+      renderBuilderCards();
+    }
+
+    async function saveCoachWorkout() {
+      if (builderItems.length === 0) {
+        alert('請至少加入一個訓練動作');
+        return;
+      }
+      const studentName = document.getElementById('coachStudentSelect').value;
+      const date = document.getElementById('coachWorkoutDate').value;
+      const coach = document.getElementById('execCoach').value;
+
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveWorkout', studentName, date, coach, items: builderItems })
+      });
+      const result = await res.json();
+      alert(result.message);
+      builderItems = [];
+      renderBuilderCards();
+    }
+
+    function renderPendingRequests() {
+      const list = coachData.pendingRequests || [];
+      document.getElementById('pendingCount').innerText = list.length;
+      const el = document.getElementById('pendingRequestsList');
+      if (list.length === 0) {
+        el.innerHTML = '<div class="card" style="color:var(--text-sub);">目前無待審核的自主訓練申請</div>';
+        return;
+      }
+      el.innerHTML = list.map((req, idx) => `
+        <div class="card">
+          <div style="font-weight:700;font-size:15px;">${req.studentName} — <span class="font-en">${req.targetDate}</span></div>
+          <label>選擇核准的整點時段</label>
+          <select id="approveSlot_${idx}">
+            ${req.slot1 ? `<option value="${req.slot1}">志願1：${req.slot1}</option>` : ''}
+            ${req.slot2 ? `<option value="${req.slot2}">志願2：${req.slot2}</option>` : ''}
+            ${req.slot3 ? `<option value="${req.slot3}">志願3：${req.slot3}</option>` : ''}
+          </select>
+          <label>教練回覆備註（選填）</label>
+          <input type="text" id="approveReply_${idx}" placeholder="例如：已為您保留深蹲架" />
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn-primary" style="margin-top:0;" onclick="approveRequest(${req.rowIndex}, ${idx}, '已核准')">核准並發送 LINE 通知</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function approveRequest(rowIndex, idx, status) {
+      const approvedSlot = document.getElementById(`approveSlot_${idx}`).value;
+      const coachReply = document.getElementById(`approveReply_${idx}`).value;
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'approveSelfPractice', rowIndex, status, approvedSlot, coachReply })
+      });
+      const result = await res.json();
+      alert(result.message);
+      location.reload();
+    }
+
+    main();
+  </script>
+</body>
+</html>
