@@ -1427,7 +1427,7 @@
       <!-- ================= 分頁 3：學員檔案與評估上傳 ================= -->
       <section class="tab-panel" id="tab-students">
         <div class="card" style="padding:14px;">
-          <input type="text" class="form-input" id="studentSearchInput" placeholder="搜尋學員姓名..." oninput="renderStudentsTab()" style="margin-bottom:10px;" />
+          <input type="text" class="form-input" id="studentSearchInput" placeholder="搜尋姓名或左右滑動切學員..." oninput="renderStudentsTab()" style="margin-bottom:10px;" />
           <div class="chip-scroll" id="studentRoleFilters" style="display:none;">
             <button type="button" class="filter-chip active" data-role="全部" onclick="setStudentRoleFilter('全部')">全部學員</button>
             <button type="button" class="filter-chip" data-role="正式會員" onclick="setStudentRoleFilter('正式會員')">正式會員</button>
@@ -3588,6 +3588,60 @@
       renderStudentsTab();
     }
 
+    /* 左滑／右滑切換目前篩選清單中的學員 */
+    let studentSwipeStartX = 0;
+    let studentSwipeStartY = 0;
+
+    function cycleStudentBySwipe(direction) {
+      const search = (document.getElementById("studentSearchInput")?.value || "").trim();
+      let list = getVisibleStudents();
+      if (search) {
+        list = list.filter(s => s.name.includes(search));
+      }
+      if (!list || list.length <= 1) return;
+
+      const curIdx = list.findIndex(s => s.studentId === appState.selectedStudentId);
+      const baseIdx = curIdx >= 0 ? curIdx : 0;
+      const nextIdx = (baseIdx + direction + list.length) % list.length;
+      const nextStu = list[nextIdx];
+      if (!nextStu) return;
+
+      selectStudentProfile(nextStu.studentId);
+      const activePill = document.querySelector("#studentSelectorPills .filter-chip.active");
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+      showToast(`${direction < 0 ? "下一位" : "上一位"}學員：${nextStu.name}（${nextIdx + 1}/${list.length}）`);
+    }
+
+    function setupStudentSwipeNavigation() {
+      const detailEl = document.getElementById("studentDetailContainer");
+      if (!detailEl || detailEl.dataset.swipeBound === "1") return;
+      detailEl.dataset.swipeBound = "1";
+
+      detailEl.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        studentSwipeStartX = e.touches[0].clientX;
+        studentSwipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      detailEl.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - studentSwipeStartX;
+        const dy = e.changedTouches[0].clientY - studentSwipeStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        // 水平滑動超過 65px 且明顯大於垂直滑動（1.6 倍以上），避免上下看報告時誤觸
+        if (absX > 65 && absX > absY * 1.6) {
+          if (dx < 0) {
+            cycleStudentBySwipe(1);  // 手指往左滑 -> 下一位學員
+          } else {
+            cycleStudentBySwipe(-1); // 手指往右滑 -> 上一位學員
+          }
+        }
+      }, { passive: true });
+    }
+
     function renderStudentsTab() {
       const search = (document.getElementById("studentSearchInput").value || "").trim();
       let list = getVisibleStudents();
@@ -3753,6 +3807,7 @@
       `;
 
       document.getElementById("studentDetailContainer").innerHTML = detailHtml;
+      setupStudentSwipeNavigation();
     }
 
     function renderDualTrackWeightChart(records) {
