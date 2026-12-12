@@ -2248,15 +2248,12 @@
     <section class="hero-card">
       <div class="hero-top-row">
         <div class="student-name-group">
-          <h1 class="student-name" id="displayStudentName">王怡倩</h1>
-          <span class="role-badge" id="displayRoleBadge">正式會員</span>
+          <h1 class="student-name" id="displayStudentName">未登入學員</h1>
+          <span class="role-badge" id="displayRoleBadge">尚未驗證</span>
         </div>
         <div class="member-switcher" id="memberSwitcherWrap">
           <select id="memberSelect" class="member-select" aria-label="切換成員">
-            <option value="王怡倩">王怡倩</option>
-            <option value="謝直柏">謝直柏（合購）</option>
-            <option value="陳冠宇">陳冠宇（親友）</option>
-            <option value="林子涵">林子涵（體驗）</option>
+            <option value="">尚未驗證</option>
           </select>
           <span class="member-caret">▼</span>
         </div>
@@ -2731,8 +2728,8 @@
     <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.55;">
       請輸入您報名時登記的<strong>真實姓名</strong>與<strong>手機末三碼</strong>，系統將自動綁定您的專屬課表與剩餘堂數。
     </p>
-    <input type="text" id="bindNameInput" class="form-input" placeholder="請輸入學員姓名（例：王怡倩）" style="margin-bottom: 10px;">
-    <input type="tel" id="bindPhoneInput" class="form-input" maxlength="3" placeholder="手機末三碼（例：747）" style="margin-bottom: 10px;">
+    <input type="text" id="bindNameInput" class="form-input" placeholder="請輸入學員姓名（例：陳靜力）" style="margin-bottom: 10px;">
+    <input type="tel" id="bindPhoneInput" class="form-input" maxlength="3" placeholder="手機末三碼（例：123）" style="margin-bottom: 10px;">
     <div id="bindErrorMsg" class="hidden" style="color: #B84A39; font-size: 13px; font-weight: 600; margin-bottom: 10px;"></div>
     <button type="button" class="btn-primary" id="bindSubmitBtn">完成驗證並進入系統</button>
   </div>
@@ -2742,9 +2739,9 @@
 
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw-BTLOr_yQF2qBnSQH3Id0O0L2PX4RxpqM9PumiInitX3OeROt3X9GPl6cM4d0cLHR/exec";
-  const STUDENT_LIFF_ID = "";
+  const STUDENT_LIFF_ID = "2013144714-wbpIm4fZ";
 
-  let currentStudentKey = "王怡倩";
+  let currentStudentKey = "";
   let currentLineUserId = "";
   let currentDateIndex = 0;
   let isWorkoutExpanded = false;
