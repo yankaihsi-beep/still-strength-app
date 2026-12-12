@@ -1,0 +1,4569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STILL STRENGTH｜靜力健身 學員系統</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root {
+    --bg-base: #EFECE6;
+    --card-bg: #FAF8F5;
+    --card-sub: #F2EFE9;
+    --border-subtle: #E2DDD4;
+    --text-primary: #1F1D1B;
+    --text-secondary: #5C5750;
+    --text-muted: #8C857B;
+    --accent-brown: #593C31;
+    --accent-brown-hover: #472F26;
+    --accent-brown-soft: rgba(89, 60, 49, 0.10);
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preview-toolbar {
+    display: none;
+  }
+
+  @media (min-width: 520px) {
+    body {
+      background-color: #E3DFD7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 28px;
+    }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 390px;
+      margin-bottom: 10px;
+      padding: 8px 14px;
+      background: rgba(250, 248, 245, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    body.full-width-mode .preview-toolbar {
+      width: min(760px, calc(100% - 16px));
+    }
+    .app-viewport {
+      width: 390px;
+      min-height: 844px;
+      background-color: var(--bg-base);
+      border-radius: 34px;
+      box-shadow: 0 18px 48px rgba(31, 29, 27, 0.14);
+      border: 1px solid #D8D2C7;
+      position: relative;
+      overflow-x: hidden;
+      padding: 8px 8px 132px;
+    }
+    body.full-width-mode .app-viewport {
+      width: min(760px, calc(100% - 16px));
+    }
+    .preview-toggle-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--card-sub);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  }
+
+  @media (max-width: 519px) {
+    .app-viewport {
+      width: 100%;
+      padding: 8px 8px 132px;
+    }
+  }
+
+  .top-header {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 13px 16px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .brand-title-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .brand-en {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .brand-en::after {
+    content: "｜";
+    margin-left: 6px;
+    color: var(--border-subtle);
+    font-weight: 400;
+  }
+
+  .brand-zh {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .member-switcher {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .member-select {
+    appearance: none;
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 6px 28px 6px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    max-width: 148px;
+    text-overflow: ellipsis;
+  }
+
+  .member-caret {
+    position: absolute;
+    right: 10px;
+    pointer-events: none;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .hero-card {
+    background: transparent;
+    border-radius: 0;
+    padding: 10px 0 0;
+    margin-bottom: 0;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hero-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .student-name-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .student-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .role-badge {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+  }
+
+  .sync-pill {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--card-sub);
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #tab-schedule {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .schedule-booking-group {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .schedule-workout-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 14px 16px 16px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .workout-session-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .workout-meta-tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .workout-meta-pill {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent-brown);
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .card-bottom-cta {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .card-bottom-cta .btn-primary {
+    padding: 11px 10px;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  #tab-schedule .full-date-switcher {
+    width: 100%;
+    margin: 0;
+    padding: 3px;
+    gap: 2px;
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+  }
+
+  #tab-schedule .nav-circle-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+    border: none;
+    background: var(--card-bg);
+  }
+
+  #tab-schedule .date-pill-select-wrap {
+    height: 34px;
+  }
+
+  #tab-schedule .date-pill-select {
+    height: 34px;
+    font-size: 14.5px;
+    border: none;
+    background: transparent;
+    padding: 0 18px 0 4px;
+  }
+
+  #tab-schedule .date-pill-caret {
+    right: 6px;
+    font-size: 10px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .metric-box {
+    background: var(--card-sub);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+  }
+
+  .schedule-booking-group .metric-box {
+    padding: 10px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .metric-label {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .schedule-booking-group .metric-label {
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .schedule-booking-group .metric-value {
+    font-size: 35px;
+    line-height: 53px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schedule-booking-group .next-booking-stack {
+    font-size: 21px;
+    line-height: 1.22;
+    padding-top: 0;
+  }
+
+  .schedule-booking-group .next-booking-time {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .metric-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .schedule-booking-group .metric-sub {
+    display: none;
+  }
+
+  .action-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-btn-grid .btn-primary,
+  .action-btn-grid .btn-secondary {
+    padding: 11px 8px;
+    font-size: 14px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .action-btn-grid .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .action-btn-grid .booking-drawer-trigger {
+    position: relative;
+    width: 43px;
+    height: 43px;
+    padding: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .booking-drawer {
+    margin-top: 8px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .booking-drawer-trigger {
+    position: relative;
+    width: 43px;
+    height: 43px;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .booking-drawer-trigger[aria-expanded="true"] {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .drawer-left-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .drawer-right-meta {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .drawer-status-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    background: var(--accent-brown);
+    border: 1.5px solid var(--card-bg);
+    color: #FAF8F5;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .booking-drawer-trigger[aria-expanded="true"] .drawer-status-badge {
+    background: var(--card-bg);
+    color: var(--accent-brown);
+    border-color: var(--accent-brown);
+  }
+
+  .drawer-caret {
+    display: none;
+  }
+
+  .booking-drawer-panel {
+    display: none;
+    padding: 0 14px 14px;
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .booking-drawer.open .booking-drawer-panel {
+    display: block;
+  }
+
+  .drawer-item-block {
+    padding-top: 12px;
+  }
+
+  .drawer-item-block + .drawer-item-block {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .drawer-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .drawer-item-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .drawer-state-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    background: var(--accent-brown-soft);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+
+  .drawer-item-detail {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+
+  .drawer-item-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .confirm-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .adjust-reason-box {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .adjust-reason-input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    font-size: 13.5px;
+    color: var(--text-primary);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 13px 14px;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+
+  .btn-primary:active {
+    background: var(--accent-brown-hover);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    background: var(--card-sub);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 13px 14px;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .booking-drawer-panel .btn-secondary {
+    background: var(--card-bg);
+  }
+
+  .btn-small {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .section-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .full-date-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .nav-circle-btn {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .date-pill-select-wrap {
+    flex: 1;
+    position: relative;
+    height: 48px;
+  }
+
+  .date-pill-select {
+    width: 100%;
+    height: 48px;
+    appearance: none;
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 0 36px 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    text-align-last: center;
+    cursor: pointer;
+  }
+
+  .date-pill-caret {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .workout-table-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px 46px 40px 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .workout-table-header span:nth-child(2),
+  .workout-table-header span:nth-child(3),
+  .workout-table-header span:nth-child(4) {
+    text-align: right;
+  }
+
+  .workout-table-header span:nth-child(5) {
+    text-align: center;
+  }
+
+  .workout-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .workout-row {
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+  }
+
+  .workout-row:last-child {
+    border-bottom: none;
+  }
+
+  .workout-main-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px 46px 40px 30px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .exercise-left-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .exercise-equip-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .exercise-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .exercise-right-group {
+    display: contents;
+  }
+
+  .exercise-metrics {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exercise-note-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--accent-brown);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .workout-row.note-open .exercise-note-icon {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .exercise-cue-drawer {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--card-sub);
+    border-radius: var(--radius-md);
+    font-size: 14.5px;
+    color: var(--text-primary);
+    line-height: 1.55;
+  }
+
+  .cue-equip {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    margin-bottom: 2px;
+  }
+
+  .expand-more-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px dashed var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .sub-tab-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .sub-tab-btn {
+    padding: 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sub-tab-btn.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .chart-select {
+    width: 100%;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    padding: 0 18px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .chart-box {
+    background: var(--card-sub);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+  }
+
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .chart-equip-bar {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .chart-equip-tab {
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    border-radius: var(--radius-pill);
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chart-equip-tab.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .chart-legend-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  .chart-equip-pill-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chart-equip-pill {
+    appearance: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 4px 20px 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: 1.25;
+    max-width: 78px;
+    text-overflow: ellipsis;
+  }
+
+  .chart-equip-pill.has-other-active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .chart-equip-more-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chart-equip-more-btn.has-other-active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .equip-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .equip-sheet-chip {
+    padding: 11px 6px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .equip-sheet-chip.selected {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .strength-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .strength-kpi-box {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+  }
+
+  .strength-kpi-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .strength-kpi-value {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .strength-kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .strength-focus-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .strength-focus-block + .strength-focus-block {
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .strength-focus-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .strength-focus-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .strength-focus-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    background: var(--accent-brown-soft);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+  }
+
+  .strength-focus-text {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .report-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .report-section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .report-date-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 210px;
+  }
+
+  .report-date-select {
+    width: 100%;
+    appearance: none;
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 5px 28px 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  .report-date-caret {
+    position: absolute;
+    right: 10px;
+    pointer-events: none;
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .report-doc-frame {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+
+  .report-doc-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .three-view-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .three-view-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .three-view-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .three-view-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 4px;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .three-view-item img,
+  .three-view-item svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 7px;
+    display: block;
+  }
+
+  .compare-mode-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-secondary);
+    border-radius: var(--radius-pill);
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .compare-mode-btn.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .three-view-compare-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .compare-angle-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .compare-angle-btn {
+    padding: 7px 6px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .compare-angle-btn.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .compare-side-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .compare-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .compare-date-select-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .compare-date-select {
+    width: 100%;
+    appearance: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 5px 24px 5px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    text-align-last: center;
+    cursor: pointer;
+  }
+
+  .compare-date-caret {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 9px;
+    color: var(--text-secondary);
+  }
+
+  .compare-photo-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 6px;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .compare-photo-box img,
+  .compare-photo-box svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .compare-note-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .compare-note-item + .compare-note-item {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .compare-note-date {
+    font-weight: 700;
+    color: var(--accent-brown);
+    margin-right: 4px;
+  }
+
+  .review-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .review-section-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .review-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .review-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .review-card-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .review-pr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .review-pr-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .review-pr-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .review-pr-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .review-pr-equip {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .review-pr-metrics {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .review-pr-delta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-brown);
+    background: var(--accent-brown-soft);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .review-dist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .review-dist-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .review-dist-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  .review-dist-cat {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .review-dist-val {
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .review-dist-track {
+    width: 100%;
+    height: 7px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .review-dist-fill {
+    height: 100%;
+    background: var(--accent-brown);
+    border-radius: var(--radius-pill);
+    transition: width 0.25s ease;
+  }
+
+  .assess-block {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+  }
+
+  .assess-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .assess-body {
+    font-size: 15px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  .bottom-dock {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(374px, calc(100% - 16px));
+    background: rgba(250, 248, 245, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    z-index: 80;
+    box-shadow: 0 8px 24px rgba(31, 29, 27, 0.08);
+  }
+
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: var(--radius-pill);
+    padding: 7px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .dock-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dock-btn.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+  }
+
+  .lightbox-backdrop {
+    display: none;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 29, 27, 0.65);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .lightbox-backdrop.open {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .lightbox-card {
+    width: 100%;
+    max-width: 390px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .lightbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .lightbox-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .lightbox-media {
+    width: 100%;
+  }
+
+  .lightbox-media img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+  }
+
+  .modal-backdrop {
+    display: none;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 29, 27, 0.48);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 390px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 18px 16px 22px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
+  }
+
+  .modal-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    font-size: 18px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .preset-section-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .preset-chip {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .preset-chip.selected {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 0 14px;
+  }
+
+  .slot-chip {
+    padding: 11px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+
+  .slot-chip.selected {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .form-label {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 12px 0 6px;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  .form-textarea {
+    min-height: 76px;
+    resize: vertical;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .wish-picker-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .wish-picker-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .wish-picker-row {
+    display: grid;
+    grid-template-columns: 136px 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wish-picker-row .form-input,
+  .wish-picker-row .form-select {
+    background: var(--card-bg);
+    padding: 9px 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: var(--radius-pill);
+    color: var(--text-primary);
+  }
+
+  .wish-slot-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .wish-slot-chip {
+    padding: 10px 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+
+  .wish-slot-chip.selected {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .modal-footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .self-edit-item {
+    background: var(--card-sub);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .self-edit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .self-edit-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .remove-item-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .stepper-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+
+  .stepper-box {
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    padding: 8px 6px;
+    text-align: center;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .stepper-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .stepper-ctrl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  .step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .step-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .rir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 7px 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .rir-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .rir-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rir-quick-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .rir-chip {
+    width: 27px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rir-chip.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .rir-input {
+    width: 50px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .category-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .category-filter-chip {
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .category-filter-chip.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .self-equip-section {
+    margin-bottom: 10px;
+  }
+
+  .self-equip-group-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .self-equip-capsule-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .self-equip-chip {
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .self-equip-chip.active {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .inbody-upload-card {
+    background: var(--card-sub);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    margin-top: 10px;
+  }
+
+  .inbody-upload-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .inbody-upload-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .inbody-preview-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    cursor: pointer;
+  }
+
+  .inbody-preview-img {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: var(--card-sub);
+  }
+
+  .floating-weight-dock {
+    position: fixed;
+    top: 63%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(374px, calc(100% - 16px));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 79;
+  }
+
+  body.full-width-mode .floating-weight-dock {
+    width: min(744px, calc(100% - 32px));
+  }
+
+  .floating-weight-pill-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .inbody-log-trigger {
+    pointer-events: auto;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #D5CEC2;
+    background: rgba(250, 248, 245, 0.96);
+    backdrop-filter: blur(10px);
+    color: var(--accent-brown);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(31, 29, 27, 0.14);
+  }
+
+  .inbody-log-dismiss {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(31, 29, 27, 0.12);
+  }
+
+  .inbody-log-form {
+    pointer-events: auto;
+    width: min(312px, 100%);
+    margin-top: 10px;
+    padding: 13px;
+    background: rgba(250, 248, 245, 0.98);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 12px 30px rgba(31, 29, 27, 0.16);
+  }
+
+  .inbody-log-form-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .inbody-log-row {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .inbody-log-date {
+    width: 100%;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .inbody-weight-stepper {
+    height: 36px;
+    padding: 0 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  .inbody-weight-step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .inbody-weight-input-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .inbody-weight-input {
+    width: 52px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: right;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .inbody-weight-unit {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .inbody-log-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .inbody-log-actions .btn-primary,
+  .inbody-log-actions .btn-secondary {
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+
+  .toast-msg {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-primary);
+    color: #FAF8F5;
+    padding: 12px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-toolbar">
+  <span>畫面比例預覽</span>
+  <button type="button" class="preview-toggle-btn" id="viewportToggleBtn">手機 390px</button>
+</div>
+
+<div class="app-viewport">
+  <header class="top-header">
+    <div class="header-top-bar">
+      <div class="brand-title-wrap">
+        <span class="brand-en">STILL STRENGTH</span>
+        <span class="brand-zh">靜力健身</span>
+      </div>
+      <span class="sync-pill" id="apiSyncBadge">資料庫連線中</span>
+    </div>
+
+    <section class="hero-card">
+      <div class="hero-top-row">
+        <div class="student-name-group">
+          <h1 class="student-name" id="displayStudentName">王怡倩</h1>
+          <span class="role-badge" id="displayRoleBadge">正式會員</span>
+        </div>
+        <div class="member-switcher" id="memberSwitcherWrap">
+          <select id="memberSelect" class="member-select" aria-label="切換成員">
+            <option value="王怡倩">王怡倩</option>
+            <option value="謝直柏">謝直柏（合購）</option>
+            <option value="陳冠宇">陳冠宇（親友）</option>
+            <option value="林子涵">林子涵（體驗）</option>
+          </select>
+          <span class="member-caret">▼</span>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <!-- 分頁 1：訓練課表 -->
+  <section class="section-card" id="tab-schedule">
+    <div class="schedule-booking-group">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label" id="primaryMetricLabel">剩餘堂數</div>
+          <div class="metric-value" id="primaryMetricValue">0 堂</div>
+          <div class="metric-sub" id="primaryMetricSub">合約有效中</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">下次預約</div>
+          <div class="metric-value next-booking-stack" id="nextBookingValue">尚未排定<span class="next-booking-time">請預約</span></div>
+          <div class="metric-sub" id="nextBookingSub">一對一教練課</div>
+        </div>
+      </div>
+
+      <div class="action-btn-grid">
+        <button type="button" class="btn-primary" id="openNextWeekBtn">預約下週上課</button>
+        <button type="button" class="btn-secondary" id="openSelfSlotBtn">預約自主訓練</button>
+        <button type="button" class="booking-drawer-trigger" id="bookingDrawerToggle" aria-label="預約狀況" aria-expanded="false" aria-controls="bookingDrawerPanel">
+          <span class="drawer-left-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <polyline points="9 15 11 17 15 13"></polyline>
+            </svg>
+          </span>
+          <span class="drawer-right-meta">
+            <span class="drawer-status-badge" id="drawerStatusBadge">1</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="booking-drawer" id="bookingDrawer">
+        <div class="booking-drawer-panel" id="bookingDrawerPanel">
+          <div class="drawer-item-block">
+            <div class="drawer-item-head">
+              <span class="drawer-item-label">下週上課</span>
+              <span class="drawer-state-tag" id="nextWeekBookingBadge">已排定</span>
+            </div>
+            <div class="drawer-item-detail" id="confirmBannerTime">尚未排定下週時段</div>
+            <div class="drawer-item-sub" id="nextWeekWishSummary">尚未送出下週新增志願</div>
+            <div class="confirm-btn-row">
+              <button type="button" class="btn-primary btn-small" id="btnConfirmOnTime">會準時到</button>
+              <button type="button" class="btn-secondary btn-small" id="btnNeedReschedule">需微調</button>
+            </div>
+            <div class="adjust-reason-box hidden" id="adjustReasonBox">
+              <input type="text" id="adjustReasonInput" class="adjust-reason-input" placeholder="請填寫需微調的原因或希望時段...">
+              <button type="button" class="btn-primary btn-small" id="btnSubmitAdjustReason" style="width:auto; padding:8px 14px; white-space:nowrap;">送出</button>
+            </div>
+          </div>
+
+          <div class="drawer-item-block">
+            <div class="drawer-item-head">
+              <span class="drawer-item-label">自主訓練</span>
+              <span class="drawer-state-tag" id="selfBookingBadge">尚未預約</span>
+            </div>
+            <div class="drawer-item-detail" id="selfBookingDetail">尚未預約自主訓練</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schedule-workout-card">
+      <div class="workout-session-meta" id="workoutSessionMeta">
+        <span id="workoutSessionTimeLabel">尚未建立課表紀錄</span>
+        <div class="workout-meta-tags" id="workoutSessionTags"></div>
+      </div>
+      <div class="workout-table-header" aria-hidden="true">
+        <span>訓練動作</span>
+        <span>重量</span>
+        <span>次數</span>
+        <span>組數</span>
+        <span>筆記</span>
+      </div>
+      <div class="workout-list" id="workoutListContainer"></div>
+      <button type="button" class="expand-more-btn hidden" id="toggleMoreWorkoutsBtn">看更多動作 ▼</button>
+
+      <div class="card-bottom-cta">
+        <div class="full-date-switcher">
+          <button type="button" class="nav-circle-btn" id="prevDateBtn" aria-label="上一筆課表">‹</button>
+          <div class="date-pill-select-wrap">
+            <select id="scheduleDateSelect" class="date-pill-select" aria-label="選擇課表日期"></select>
+            <span class="date-pill-caret">▼</span>
+          </div>
+          <button type="button" class="nav-circle-btn" id="nextDateBtn" aria-label="下一筆課表">›</button>
+        </div>
+        <button type="button" class="btn-primary" id="openRecordSelfBtn">紀錄自主訓練</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分頁 2：進步曲線 -->
+  <section class="section-card hidden" id="tab-progress">
+    <div class="sub-tab-row">
+      <button type="button" class="sub-tab-btn active" id="subTabStrength">動作表現</button>
+      <button type="button" class="sub-tab-btn" id="subTabInbody">Inbody</button>
+    </div>
+
+    <div id="strengthChartPane">
+      <select id="exerciseChartSelect" class="chart-select" aria-label="選擇訓練動作">
+        <option value="深蹲">深蹲</option>
+        <option value="羅馬尼亞硬舉">羅馬尼亞硬舉</option>
+        <option value="坐姿划船">坐姿划船</option>
+      </select>
+      <div class="chart-box">
+        <div class="chart-legend">
+          <div class="chart-equip-bar" id="equipmentQuickTabs" role="group" aria-label="常用器材膠囊">
+            <button type="button" class="chart-equip-tab active" data-equip="槓鈴">槓鈴</button>
+            <button type="button" class="chart-equip-tab" data-equip="啞鈴">啞鈴</button>
+            <button type="button" class="chart-equip-tab" data-equip="壺鈴">壺鈴</button>
+            <button type="button" class="chart-equip-tab" data-equip="滑輪組">滑輪組</button>
+          </div>
+          <div class="chart-equip-pill-wrap">
+            <button type="button" id="openEquipSheetBtn" class="chart-equip-more-btn" aria-label="展開全部器材選項">•••</button>
+            <select id="equipmentChartSelect" class="chart-equip-pill hidden" aria-label="選擇其他訓練器材"></select>
+          </div>
+          <div class="chart-legend-right">
+            <span class="legend-item">● 教練課</span>
+            <span class="legend-item">○ 自主訓練</span>
+          </div>
+        </div>
+        <div id="strengthSvgContainer"></div>
+      </div>
+      <div id="strengthInsightsContainer"></div>
+    </div>
+
+    <div id="inbodyChartPane" class="hidden">
+      <div class="chart-box">
+        <div class="chart-legend">
+          <span class="legend-item" id="inbodyMetricLegend" style="flex-wrap: wrap; gap: 8px;">● 體重 (kg)</span>
+          <div class="chart-legend-right">
+            <div class="chart-equip-bar" id="inbodyMetricTabs" role="group" aria-label="身體組成指標多選切換">
+              <button type="button" class="chart-equip-tab active" data-inbody-metric="weight">體重</button>
+              <button type="button" class="chart-equip-tab" data-inbody-metric="smm">肌肉量</button>
+              <button type="button" class="chart-equip-tab" data-inbody-metric="pbf">體脂率</button>
+            </div>
+          </div>
+        </div>
+        <div id="inbodySvgContainer"></div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
+          <button type="button" class="chart-equip-tab" id="inbodyInlineWeightBtn" style="font-size: 11.5px; padding: 3px 10px;">+ 記體重</button>
+        </div>
+      </div>
+
+      <div id="inbodyPhotoListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 分頁 3：評估報告 -->
+  <section class="section-card hidden" id="tab-assessment">
+    <div class="report-section-header">
+      <h2 class="report-section-title">評估報告</h2>
+      <div class="report-date-select-wrap">
+        <select id="reportDateSelect" class="report-date-select" aria-label="選擇評估報告日期"></select>
+        <span class="report-date-caret">▼</span>
+      </div>
+    </div>
+    <div class="report-doc-frame" id="reportImageContainer" role="button" tabindex="0" aria-label="放大檢視評估報告圖片"></div>
+
+    <div class="report-section-header" style="margin-top: 4px;">
+      <h2 class="report-section-title">體態紀錄</h2>
+      <button type="button" class="compare-mode-btn" id="toggleThreeViewCompareBtn" aria-pressed="false">前後對比</button>
+    </div>
+    <div id="threeViewListContainer"></div>
+  </section>
+
+  <!-- 分頁 4：月度回顧 -->
+  <section class="section-card hidden" id="tab-review">
+    <div class="full-date-switcher">
+      <button type="button" class="nav-circle-btn" id="prevMonthBtn" aria-label="上個月">‹</button>
+      <div class="date-pill-select-wrap">
+        <select id="reviewMonthSelect" class="date-pill-select" aria-label="選擇回顧月份">
+          <option value="2026-12">2026 年 12 月</option>
+          <option value="2026-11">2026 年 11 月</option>
+          <option value="2026-10">2026 年 10 月</option>
+        </select>
+        <span class="date-pill-caret">▼</span>
+      </div>
+      <button type="button" class="nav-circle-btn" id="nextMonthBtn" aria-label="下個月">›</button>
+    </div>
+
+    <div class="review-stat-grid">
+      <div class="metric-box">
+        <div class="metric-label">教練課出席</div>
+        <div class="metric-value" id="reviewCoachCount">0 次</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">自主訓練累積</div>
+        <div class="metric-value" id="reviewSelfCount">0 次</div>
+      </div>
+    </div>
+
+    <div class="review-section-card">
+      <div class="review-card-header">
+        <span class="review-card-title">本月進步</span>
+        <span class="review-card-sub">對比上月最佳</span>
+      </div>
+      <div class="review-pr-list" id="reviewPrList"></div>
+    </div>
+
+    <div class="review-section-card">
+      <div class="review-card-header">
+        <span class="review-card-title">七大動作分類訓練分佈</span>
+        <span class="review-card-sub" id="reviewTotalSetsBadge">累積 0 組</span>
+      </div>
+      <div class="review-dist-list" id="reviewCategoryDistList"></div>
+    </div>
+
+    <div class="assess-block">
+      <div class="assess-heading">本月重點紀錄</div>
+      <div class="assess-body" id="reviewSummaryText">保持規律訓練與呼吸覺察，穩健累積動作控制力。</div>
+    </div>
+  </section>
+</div>
+
+<!-- 懸浮圓形體重紀錄 -->
+<div class="floating-weight-dock" id="floatingWeightDock">
+  <div class="floating-weight-pill-wrap">
+    <button type="button" class="inbody-log-trigger" id="toggleWeightLogBtn" aria-label="紀錄今日體重">
+      <svg width="100%" height="100%" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="28" cy="28" r="23" stroke-width="1" stroke-opacity="0.24"></circle>
+        <path d="M 11.5 23.5 A 18 18 0 0 1 44.5 23.5" stroke-width="1.35"></path>
+        <line x1="28" y1="11.5" x2="28" y2="15.2" stroke-width="1.4"></line>
+        <line x1="20.4" y1="13.4" x2="21.9" y2="16.6" stroke-width="1.2"></line>
+        <line x1="35.6" y1="13.4" x2="34.1" y2="16.6" stroke-width="1.2"></line>
+        <line x1="14.5" y1="18.2" x2="17.1" y2="20.6" stroke-width="1.2"></line>
+        <line x1="41.5" y1="18.2" x2="38.9" y2="20.6" stroke-width="1.2"></line>
+        <line x1="28" y1="35.5" x2="34.2" y2="16.8" stroke-width="1.75"></line>
+        <circle cx="28" cy="35.5" r="2.6" fill="currentColor" stroke="none"></circle>
+        <circle cx="28" cy="35.5" r="5" stroke-width="1" stroke-opacity="0.28"></circle>
+      </svg>
+    </button>
+    <button type="button" class="inbody-log-dismiss" id="dismissWeightDockBtn" aria-label="今日不再顯示記體重">✕</button>
+  </div>
+  <div class="inbody-log-form hidden" id="weightLogForm">
+    <div class="inbody-log-form-title">快速紀錄今日體重</div>
+    <div class="inbody-log-row">
+      <input type="date" id="selfWeightDate" class="inbody-log-date" aria-label="體重紀錄日期">
+      <div class="inbody-weight-stepper">
+        <button type="button" class="inbody-weight-step-btn" id="weightStepDecBtn" aria-label="減少 0.1 公斤">−</button>
+        <div class="inbody-weight-input-wrap">
+          <input type="number" inputmode="decimal" step="0.1" min="20" max="250" id="selfWeightInput" class="inbody-weight-input" value="56.8" aria-label="輸入體重公斤數">
+          <span class="inbody-weight-unit">kg</span>
+        </div>
+        <button type="button" class="inbody-weight-step-btn" id="weightStepIncBtn" aria-label="增加 0.1 公斤">+</button>
+      </div>
+    </div>
+    <div class="inbody-log-actions">
+      <button type="button" class="btn-secondary" id="cancelWeightLogBtn">取消</button>
+      <button type="button" class="btn-primary" id="saveWeightLogBtn">儲存體重</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部四分頁導覽列 -->
+<nav class="bottom-dock" aria-label="主導覽">
+  <button type="button" class="dock-btn active" data-target="tab-schedule">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+      <line x1="8" y1="2" x2="8" y2="6"></line>
+      <line x1="16" y1="2" x2="16" y2="6"></line>
+      <line x1="3" y1="10" x2="21" y2="10"></line>
+    </svg>
+    <span>訓練課表</span>
+  </button>
+  <button type="button" class="dock-btn" data-target="tab-progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="3 17 9 11 13 15 21 7"></polyline>
+      <polyline points="16 7 21 7 21 12"></polyline>
+    </svg>
+    <span>進步曲線</span>
+  </button>
+  <button type="button" class="dock-btn" data-target="tab-assessment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+      <rect x="9" y="3" width="6" height="4" rx="1.5"></rect>
+      <line x1="9" y1="12" x2="15" y2="12"></line>
+      <line x1="9" y1="16" x2="13" y2="16"></line>
+    </svg>
+    <span>評估報告</span>
+  </button>
+  <button type="button" class="dock-btn" data-target="tab-review">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <polyline points="12 7 12 12 15.5 14"></polyline>
+    </svg>
+    <span>月度回顧</span>
+  </button>
+</nav>
+
+<!-- 彈窗 1：預約下週上課 -->
+<div class="modal-backdrop" id="nextWeekModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 class="modal-title">預約下週上課</h2>
+      <button type="button" class="modal-close" data-close="nextWeekModal">✕</button>
+    </div>
+
+    <div class="preset-section-label">常態固定時段快捷選項（已選 <strong id="nextWeekCount">0</strong> 項）</div>
+    <div class="preset-grid" id="nextWeekPresets">
+      <button type="button" class="preset-chip" data-preset="平日下午皆可 13:00-17:00">平日下午皆可 13:00-17:00</button>
+      <button type="button" class="preset-chip" data-preset="平日晚上皆可 18:00-21:00">平日晚上皆可 18:00-21:00</button>
+      <button type="button" class="preset-chip" data-preset="假日皆可">假日皆可</button>
+    </div>
+
+    <div class="preset-section-label">單日時段複選</div>
+    <div class="slot-grid" id="nextWeekSlots">
+      <button type="button" class="slot-chip" data-slot="週一 13:00-17:00">週一 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週一 18:00-21:00">週一 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週二 13:00-17:00">週二 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週二 18:00-21:00">週二 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週三 13:00-17:00">週三 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週三 18:00-21:00">週三 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週四 13:00-17:00">週四 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週四 18:00-21:00">週四 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週五 13:00-17:00">週五 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週五 18:00-21:00">週五 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週六 13:00-17:00">週六 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週六 18:00-21:00">週六 18:00-21:00</button>
+      <button type="button" class="slot-chip" data-slot="週日 13:00-17:00">週日 13:00-17:00</button>
+      <button type="button" class="slot-chip" data-slot="週日 18:00-21:00">週日 18:00-21:00</button>
+    </div>
+
+    <label class="form-label" for="avoidDateNote">需避開日期或時間備註（選填）</label>
+    <input type="text" id="avoidDateNote" class="form-input" placeholder="例如：週三晚上聚餐無法上課">
+
+    <div class="modal-footer-actions">
+      <button type="button" class="btn-secondary" data-close="nextWeekModal">取消</button>
+      <button type="button" class="btn-primary" id="submitNextWeekBtn">送出志願</button>
+    </div>
+  </div>
+</div>
+
+<!-- 彈窗 2：預約自主訓練 -->
+<div class="modal-backdrop" id="selfSlotModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 class="modal-title">預約自主訓練</h2>
+      <button type="button" class="modal-close" data-close="selfSlotModal">✕</button>
+    </div>
+
+    <div class="wish-picker-card">
+      <div class="wish-picker-title">第一志願（必填）</div>
+      <div class="wish-picker-row">
+        <input type="date" id="selfDate1" class="form-input">
+        <input type="hidden" id="selfTime1" class="form-select" value="13:00 - 17:00">
+        <div class="wish-slot-group" data-target-input="selfTime1" role="group" aria-label="第一志願時段">
+          <button type="button" class="wish-slot-chip selected" data-time="13:00 - 17:00">13:00-17:00</button>
+          <button type="button" class="wish-slot-chip" data-time="18:00 - 21:00">18:00-21:00</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wish-picker-card">
+      <div class="wish-picker-title">第二志願（選填）</div>
+      <div class="wish-picker-row">
+        <input type="date" id="selfDate2" class="form-input">
+        <input type="hidden" id="selfTime2" class="form-select" value="18:00 - 21:00">
+        <div class="wish-slot-group" data-target-input="selfTime2" role="group" aria-label="第二志願時段">
+          <button type="button" class="wish-slot-chip" data-time="13:00 - 17:00">13:00-17:00</button>
+          <button type="button" class="wish-slot-chip selected" data-time="18:00 - 21:00">18:00-21:00</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wish-picker-card">
+      <div class="wish-picker-title">第三志願（選填）</div>
+      <div class="wish-picker-row">
+        <input type="date" id="selfDate3" class="form-input">
+        <input type="hidden" id="selfTime3" class="form-select" value="">
+        <div class="wish-slot-group" data-target-input="selfTime3" role="group" aria-label="第三志願時段">
+          <button type="button" class="wish-slot-chip" data-time="13:00 - 17:00">13:00-17:00</button>
+          <button type="button" class="wish-slot-chip" data-time="18:00 - 21:00">18:00-21:00</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer-actions">
+      <button type="button" class="btn-secondary" data-close="selfSlotModal">取消</button>
+      <button type="button" class="btn-primary" id="submitSelfSlotBtn">送出預約</button>
+    </div>
+  </div>
+</div>
+
+<!-- 彈窗 3：紀錄自主訓練 -->
+<div class="modal-backdrop" id="recordSelfModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 class="modal-title">紀錄自主訓練</h2>
+      <button type="button" class="modal-close" data-close="recordSelfModal">✕</button>
+    </div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">已自動複製上一次課表，直接微調實際執行的重量、次數與組數即可：</p>
+    <div id="selfEditListContainer"></div>
+
+    <div class="self-edit-item" style="background: var(--card-bg);">
+      <div style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">+ 從動作庫加做動作</div>
+      <div class="category-filter-bar" id="selfCategoryTabs" role="group" aria-label="動作分類篩選">
+        <button type="button" class="category-filter-chip active" data-cat="全部">全部</button>
+        <button type="button" class="category-filter-chip" data-cat="上肢推">上肢推</button>
+        <button type="button" class="category-filter-chip" data-cat="上肢拉">上肢拉</button>
+        <button type="button" class="category-filter-chip" data-cat="下肢推">下肢推</button>
+        <button type="button" class="category-filter-chip" data-cat="下肢拉">下肢拉</button>
+        <button type="button" class="category-filter-chip" data-cat="單關節">單關節</button>
+        <button type="button" class="category-filter-chip" data-cat="矯正與啟動">矯正與啟動</button>
+        <button type="button" class="category-filter-chip" data-cat="呼吸與整合">呼吸與整合</button>
+      </div>
+      <select id="addSelfExerciseSelect" class="form-select" style="margin-bottom: 10px;" aria-label="選擇訓練動作"></select>
+      <input type="hidden" id="addSelfEquipSelect" value="槓鈴">
+      <div class="self-equip-section">
+        <div class="self-equip-group-label">常用器材</div>
+        <div class="self-equip-capsule-wrap" id="selfPrimaryEquipCapsules" role="group" aria-label="常用訓練器材"></div>
+        <div class="self-equip-group-label" style="margin-top: 8px;">其他器材</div>
+        <div class="self-equip-capsule-wrap" id="selfOtherEquipCapsules" role="group" aria-label="其他訓練器材"></div>
+      </div>
+      <button type="button" class="btn-secondary btn-small" id="appendSelfExerciseBtn">加入清單</button>
+    </div>
+
+    <label class="form-label" for="selfWorkoutFeedback">訓練心得（選填）</label>
+    <textarea id="selfWorkoutFeedback" class="form-textarea" placeholder="紀錄今日發力感受、疲勞度或想回饋給教練的狀況..."></textarea>
+
+    <div class="modal-footer-actions">
+      <button type="button" class="btn-secondary" data-close="recordSelfModal">取消</button>
+      <button type="button" class="btn-primary" id="saveSelfWorkoutBtn">儲存今日課表</button>
+    </div>
+  </div>
+</div>
+
+<!-- 圖片放大檢視燈箱 -->
+<div class="lightbox-backdrop" id="imageLightbox">
+  <div class="lightbox-card">
+    <div class="lightbox-header">
+      <div class="lightbox-title" id="lightboxTitle">評估報告檢視</div>
+      <button type="button" class="modal-close" id="closeLightboxBtn">✕</button>
+    </div>
+    <div class="lightbox-media" id="lightboxMedia"></div>
+  </div>
+</div>
+
+<!-- 彈窗 4：選擇器材膠囊抽屜 -->
+<div class="modal-backdrop" id="equipPickerModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 class="modal-title" id="equipPickerModalTitle">選擇器材</h2>
+      <button type="button" class="modal-close" data-close="equipPickerModal">✕</button>
+    </div>
+    <div class="preset-section-label">常用器材</div>
+    <div class="equip-sheet-grid" id="equipSheetPrimaryGrid"></div>
+    <div class="preset-section-label" style="margin-top: 14px;">其他器材</div>
+    <div class="equip-sheet-grid" id="equipSheetOtherGrid"></div>
+  </div>
+</div>
+
+<!-- 首次登入姓名＋手機末三碼綁定彈窗 -->
+<div class="modal-backdrop" id="bindModal" style="align-items:center; z-index:150;">
+  <div class="modal-sheet" style="border-radius: 24px;">
+    <div class="modal-header" style="margin-bottom: 6px;">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted);">STILL STRENGTH</div>
+        <h2 class="modal-title">首次登入學員驗證</h2>
+      </div>
+    </div>
+    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.55;">
+      請輸入您報名時登記的<strong>真實姓名</strong>與<strong>手機末三碼</strong>，系統將自動綁定您的專屬課表與剩餘堂數。
+    </p>
+    <input type="text" id="bindNameInput" class="form-input" placeholder="請輸入學員姓名（例：王怡倩）" style="margin-bottom: 10px;">
+    <input type="tel" id="bindPhoneInput" class="form-input" maxlength="3" placeholder="手機末三碼（例：747）" style="margin-bottom: 10px;">
+    <div id="bindErrorMsg" class="hidden" style="color: #B84A39; font-size: 13px; font-weight: 600; margin-bottom: 10px;"></div>
+    <button type="button" class="btn-primary" id="bindSubmitBtn">完成驗證並進入系統</button>
+  </div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<script>
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw-BTLOr_yQF2qBnSQH3Id0O0L2PX4RxpqM9PumiInitX3OeROt3X9GPl6cM4d0cLHR/exec";
+  const STUDENT_LIFF_ID = "";
+
+  let currentStudentKey = "王怡倩";
+  let currentLineUserId = "";
+  let currentDateIndex = 0;
+  let isWorkoutExpanded = false;
+  let selfDraftItems = [];
+  let selectedSelfCategory = "全部";
+
+  const EXERCISE_CATEGORIES = ["上肢推", "上肢拉", "下肢推", "下肢拉", "單關節", "矯正與啟動", "呼吸與整合"];
+  let PRIMARY_EQUIPMENTS = ["槓鈴", "啞鈴", "壺鈴", "滑輪組"];
+  let OTHER_EQUIPMENTS = [
+    "蜘蛛槓", "倒蹬機", "滾筒", "哈克機", "徒手",
+    "六角槓", "彈力帶", "瑜伽球", "地雷管", "TRX",
+    "跪姿", "跳箱", "藥球", "史密斯", "羅馬椅"
+  ];
+
+  let EXERCISE_LIBRARY = [
+    { category: "上肢推", name: "啞鈴肩推", defaultEquip: "啞鈴", cue: "肋骨下沉不挺腰，手肘微前傾約 30 度往上推。" },
+    { category: "上肢推", name: "啞鈴臥推", defaultEquip: "啞鈴", cue: "肩胛骨後收下沉貼穩椅面，下放時手肘與軀幹呈約 45 度角。" },
+    { category: "上肢推", name: "槓鈴臥推", defaultEquip: "槓鈴", cue: "雙腳踩穩地面建立全身張力，槓鈴下放至下胸線後穩定推起。" },
+    { category: "上肢推", name: "伏地挺身", defaultEquip: "徒手", cue: "頭、胸椎與骨盆維持一直線，下放時肩胛骨自然向內收攏。" },
+    { category: "上肢拉", name: "坐姿划船", defaultEquip: "滑輪組", cue: "啟動前先沉肩穩定肩胛，手肘順勢往後帶至肋骨兩側。" },
+    { category: "上肢拉", name: "滑輪下拉", defaultEquip: "滑輪組", cue: "胸口微挺不聳肩，手肘垂直往下帶向身體兩側。" },
+    { category: "上肢拉", name: "單臂划船", defaultEquip: "啞鈴", cue: "支撐手推穩椅面保持軀幹水平，將啞鈴往髖關節方向拉起。" },
+    { category: "下肢推", name: "深蹲", defaultEquip: "槓鈴", cue: "足底三點踩穩，吸氣建立腹內壓後再啟動下蹲，保持膝蓋與第二腳趾對齊。" },
+    { category: "下肢推", name: "高腳杯深蹲", defaultEquip: "壺鈴", cue: "手肘朝下貼近軀幹，維持胸廓直立下蹲至舒適深度。" },
+    { category: "下肢推", name: "分腿蹲", defaultEquip: "啞鈴", cue: "前腳全腳掌踩穩，軀幹微前傾垂直下蹲，避免前膝過度內扣。" },
+    { category: "下肢拉", name: "羅馬尼亞硬舉", defaultEquip: "槓鈴", cue: "髖關節往後推到底，負重貼緊大腿前側下滑，感受大腿後側延展。" },
+    { category: "下肢拉", name: "硬舉", defaultEquip: "槓鈴", cue: "雙手握緊握把中點，胸口挺直雙腳推地同時伸髖伸膝。" },
+    { category: "單關節", name: "啞鈴側平舉", defaultEquip: "啞鈴", cue: "肩胛骨微下沉，手肘微彎往斜前方約 30 度平舉至與肩同高。" },
+    { category: "矯正與啟動", name: "死蟲式", defaultEquip: "徒手", cue: "腰椎輕貼地面維持腹內壓，對側手腳延伸時保持肋骨不上翻。" },
+    { category: "呼吸與整合", name: "90/90 仰臥呼吸", defaultEquip: "徒手", cue: "腳跟輕踩牆面帶出腿後側張力，長吐氣讓肋骨自然下沉內收。" }
+  ];
+
+  const STUDENTS_DB = {};
+  let INBODY_SERIES = [];
+  let ASSESSMENT_REPORTS = [];
+  let EXERCISE_EQUIP_DATA = {};
+  let MONTHLY_REVIEWS = {};
+
+  function formatWeightText(weight) {
+    return Number(weight) === 0 ? "徒手" : `${weight}kg`;
+  }
+
+  function formatNextBookingDateParts(rawStr) {
+    if (!rawStr) return { dateText: "尚未排定", timeText: "請預約" };
+    const parts = String(rawStr).trim().split(/\s+/);
+    const datePart = parts[0] || rawStr;
+    const timePart = parts[1] || "已排定";
+    const dSplit = datePart.replace(/\//g, "-").split("-");
+    if (dSplit.length === 3) {
+      const dObj = new Date(`${dSplit[0]}-${dSplit[1]}-${dSplit[2]}T00:00:00`);
+      const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
+      const wLabel = isNaN(dObj.getTime()) ? "" : ` (${weekNames[dObj.getDay()]})`;
+      return { dateText: `${dSplit[1]}/${dSplit[2]}${wLabel}`, timeText: timePart };
+    }
+    return { dateText: datePart, timeText: timePart };
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toastMsg");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+  }
+
+  function openModal(modalId) {
+    document.getElementById(modalId)?.classList.add("open");
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId)?.classList.remove("open");
+  }
+
+  function openLightbox(title, htmlContent) {
+    const lb = document.getElementById("imageLightbox");
+    const titleEl = document.getElementById("lightboxTitle");
+    const mediaEl = document.getElementById("lightboxMedia");
+    if (!lb || !titleEl || !mediaEl) return;
+    titleEl.textContent = title;
+    mediaEl.innerHTML = htmlContent;
+    lb.classList.add("open");
+  }
+
+  function closeLightbox() {
+    document.getElementById("imageLightbox")?.classList.remove("open");
+  }
+
+  function setDrawerOpen(isOpen) {
+    const drawer = document.getElementById("bookingDrawer");
+    const toggle = document.getElementById("bookingDrawerToggle");
+    if (!drawer || !toggle) return;
+    drawer.classList.toggle("open", isOpen);
+    toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  }
+
+  function updateDrawerSummary(student) {
+    const badgeEl = document.getElementById("drawerStatusBadge");
+    const nwBadge = document.getElementById("nextWeekBookingBadge");
+    const nwTime = document.getElementById("confirmBannerTime");
+    const nwWish = document.getElementById("nextWeekWishSummary");
+    const selfBadge = document.getElementById("selfBookingBadge");
+    const selfDetail = document.getElementById("selfBookingDetail");
+
+    if (nwBadge) nwBadge.textContent = student.nextWeekState || "已排定";
+    if (nwTime) nwTime.textContent = student.nextWeekTime || "尚未排定下週時段";
+    if (nwWish) nwWish.textContent = student.nextWeekWishText || "尚未送出下週新增志願";
+    if (selfBadge) selfBadge.textContent = student.selfBookingState || "尚未預約";
+    if (selfDetail) selfDetail.textContent = student.selfBookingText || "尚未預約自主訓練";
+
+    let count = 0;
+    if (student.nextWeekTime && !student.nextWeekTime.includes("尚未")) count += 1;
+    if (student.selfBookingText && !student.selfBookingText.includes("尚未") && !student.selfBookingText.includes("未開放")) count += 1;
+    if (badgeEl) badgeEl.textContent = String(Math.max(1, count));
+  }
+
+  function formatDateSlot(dateStr, timeRange) {
+    const parts = dateStr.split("-");
+    const shortDate = parts.length === 3 ? `${parts[1]}/${parts[2]}` : dateStr;
+    const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
+    const dObj = new Date(dateStr + "T00:00:00");
+    const dayLabel = isNaN(dObj.getTime()) ? "" : ` (${weekNames[dObj.getDay()]})`;
+    return `${shortDate}${dayLabel} ${timeRange}`;
+  }
+
+  function renderWorkoutList() {
+    const student = STUDENTS_DB[currentStudentKey];
+    if (!student) return;
+    const schedules = student.schedules || [];
+    const schedule = schedules[currentDateIndex] || schedules[0];
+    const dateSel = document.getElementById("scheduleDateSelect");
+    if (dateSel) dateSel.value = String(currentDateIndex);
+
+    const metaTimeEl = document.getElementById("workoutSessionTimeLabel");
+    const metaTagsEl = document.getElementById("workoutSessionTags");
+    if (metaTimeEl && metaTagsEl) {
+      if (!schedule) {
+        metaTimeEl.textContent = "尚無訓練課表紀錄";
+        metaTagsEl.innerHTML = "";
+      } else {
+        const timeRange = (schedule.startTime && schedule.endTime)
+          ? `${schedule.date}｜${schedule.startTime} - ${schedule.endTime}`
+          : (schedule.startTime ? `${schedule.date}｜${schedule.startTime}` : schedule.date);
+        metaTimeEl.textContent = timeRange;
+        let tagsHtml = `<span class="workout-meta-pill">${schedule.type || "教練課"}</span>`;
+        if (schedule.coach) {
+          tagsHtml += `<span class="workout-meta-pill">教練：${schedule.coach}</span>`;
+        }
+        if (schedule.type === "一對二教練課" && schedule.partnerName) {
+          tagsHtml += `<span class="workout-meta-pill">同伴：${schedule.partnerName}</span>`;
+        }
+        metaTagsEl.innerHTML = tagsHtml;
+      }
+    }
+
+    const container = document.getElementById("workoutListContainer");
+    const items = schedule ? (schedule.items || []) : [];
+
+    if (!items.length) {
+      container.innerHTML = `<div style="padding: 28px 8px; text-align:center; color:var(--text-muted); font-size:14px;">尚無訓練動作明細，可點擊右下角「紀錄自主訓練」開始記錄</div>`;
+      return;
+    }
+
+    container.innerHTML = items.map((item, idx) => {
+      const weightText = formatWeightText(item.weight);
+      const matchedLib = EXERCISE_LIBRARY.find(lib => lib.name === item.name);
+      const cueText = item.cue || matchedLib?.cue || "維持呼吸與核心穩定，依教練指導完成動作軌跡。";
+      return `
+        <div class="workout-row" data-row-idx="${idx}">
+          <div class="workout-main-line">
+            <div class="exercise-left-group">
+              <div class="exercise-title">${item.name}</div>
+              <span class="exercise-equip-tag">${item.equip || "徒手"}</span>
+            </div>
+            <span class="exercise-metrics">${weightText}</span>
+            <span class="exercise-metrics">${item.reps}</span>
+            <span class="exercise-metrics">${item.sets}組</span>
+            <span class="exercise-note-icon" aria-label="展開動作筆記">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="exercise-cue-drawer hidden">
+            <div class="cue-equip">器材：${item.equip || "徒手"}｜${schedule.type || "教練課"}</div>
+            <div><strong>發力提示：</strong>${cueText}</div>
+            ${item.rir !== undefined && item.rir !== "" ? `<div style="margin-top:4px; color: var(--accent-brown);"><strong>保留次數：</strong>${item.rir} 下（RIR）</div>` : ""}
+            ${item.note ? `<div style="margin-top:4px; color: var(--text-secondary);"><strong>教練筆記：</strong>${item.note}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll(".workout-row").forEach(row => {
+      row.addEventListener("click", () => {
+        const drawer = row.querySelector(".exercise-cue-drawer");
+        const isOpen = !drawer.classList.contains("hidden");
+        drawer.classList.toggle("hidden", isOpen);
+        row.classList.toggle("note-open", !isOpen);
+      });
+    });
+  }
+
+  let selectedChartEquip = "槓鈴";
+
+  function syncEquipmentUI(equipName) {
+    selectedChartEquip = equipName;
+    const isPrimary = PRIMARY_EQUIPMENTS.includes(equipName);
+    document.querySelectorAll("#equipmentQuickTabs .chart-equip-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.equip === equipName);
+    });
+    const moreBtn = document.getElementById("openEquipSheetBtn");
+    if (moreBtn) {
+      moreBtn.classList.toggle("has-other-active", !isPrimary);
+      moreBtn.textContent = isPrimary ? "•••" : equipName;
+    }
+  }
+
+  function renderEquipSheetGrids(activeEquip) {
+    const primaryGrid = document.getElementById("equipSheetPrimaryGrid");
+    const otherGrid = document.getElementById("equipSheetOtherGrid");
+    if (!primaryGrid || !otherGrid) return;
+    const currentSelected = activeEquip || selectedChartEquip;
+
+    primaryGrid.innerHTML = PRIMARY_EQUIPMENTS.map(eq => `
+      <button type="button" class="equip-sheet-chip ${eq === currentSelected ? "selected" : ""}" data-equip="${eq}">${eq}</button>
+    `).join("");
+
+    otherGrid.innerHTML = OTHER_EQUIPMENTS.map(eq => `
+      <button type="button" class="equip-sheet-chip ${eq === currentSelected ? "selected" : ""}" data-equip="${eq}">${eq}</button>
+    `).join("");
+
+    document.querySelectorAll("#equipPickerModal .equip-sheet-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const chosen = chip.dataset.equip;
+        const exName = document.getElementById("exerciseChartSelect").value;
+        syncEquipmentUI(chosen);
+        renderStrengthChart(exName, chosen);
+        closeModal("equipPickerModal");
+      });
+    });
+  }
+
+  function rebuildDerivedProgressAndReviews() {
+    const student = STUDENTS_DB[currentStudentKey];
+    const schedules = student ? (student.schedules || []) : [];
+    const ascSchedules = [...schedules].sort((a, b) => a.date.localeCompare(b.date));
+
+    // 1. 重建動作表現折線圖數據
+    const newEquipData = {};
+    ascSchedules.forEach(sch => {
+      const parts = sch.date.split("-");
+      const shortDate = parts.length === 3 ? `${parts[1]}/${parts[2]}` : sch.date;
+      const pointType = sch.type === "自主訓練" ? "self" : "coach";
+      (sch.items || []).forEach(it => {
+        if (!it.name) return;
+        const eq = it.equip || "徒手";
+        const lib = EXERCISE_LIBRARY.find(l => l.name === it.name);
+        if (!newEquipData[it.name]) {
+          newEquipData[it.name] = {
+            defaultEquip: eq,
+            cue: lib?.cue || "維持呼吸與核心穩定，依動作軌跡控制負重。",
+            stage: "循序累積動作控制與肌力表現，維持離心穩定。",
+            series: {}
+          };
+        }
+        if (!newEquipData[it.name].series[eq]) {
+          newEquipData[it.name].series[eq] = [];
+        }
+        newEquipData[it.name].series[eq].push({
+          date: shortDate,
+          weight: Number(it.weight) || 0,
+          type: pointType,
+          reps: it.reps || "10下",
+          sets: Number(it.sets) || 3
+        });
+      });
+    });
+
+    if (Object.keys(newEquipData).length === 0) {
+      newEquipData["深蹲 (Squat)"] = {
+        defaultEquip: "槓鈴",
+        cue: "足底三點踩穩，吸氣建立腹內壓後再啟動下蹲。",
+        stage: "完成首次課表紀錄後將自動繪製負重成長曲線。",
+        series: {}
+      };
+    }
+    EXERCISE_EQUIP_DATA = newEquipData;
+
+    const exSelect = document.getElementById("exerciseChartSelect");
+    if (exSelect) {
+      const prevVal = exSelect.value;
+      const keys = Object.keys(EXERCISE_EQUIP_DATA);
+      exSelect.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("");
+      if (keys.includes(prevVal)) exSelect.value = prevVal;
+    }
+
+    // 2. 重建月度回顧統計
+    const monthSet = new Set();
+    const now = new Date();
+    const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthSet.add(curYm);
+    schedules.forEach(s => {
+      if (s.date && s.date.length >= 7) monthSet.add(s.date.slice(0, 7));
+    });
+    const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+
+    const newReviews = {};
+    sortedMonths.forEach((ym, mIdx) => {
+      const prevYm = sortedMonths[mIdx + 1] || "";
+      const monthSch = schedules.filter(s => s.date && s.date.startsWith(ym));
+      const prevSch = prevYm ? schedules.filter(s => s.date && s.date.startsWith(prevYm)) : [];
+
+      const coachCount = monthSch.filter(s => s.type !== "自主訓練").length;
+      const selfCount = monthSch.filter(s => s.type === "自主訓練").length;
+
+      const curBest = {};
+      const catCounts = {};
+      EXERCISE_CATEGORIES.forEach(c => { catCounts[c] = 0; });
+
+      monthSch.forEach(s => {
+        (s.items || []).forEach(it => {
+          const w = Number(it.weight) || 0;
+          const eq = it.equip || "徒手";
+          const key = `${it.name}__${eq}`;
+          if (!curBest[key] || w > curBest[key].weight) {
+            curBest[key] = { name: it.name, equip: eq, weight: w };
+          }
+          const lib = EXERCISE_LIBRARY.find(l => l.name === it.name);
+          const cat = it.category || lib?.category || "矯正與啟動";
+          catCounts[cat] = (catCounts[cat] || 0) + (Number(it.sets) || 0);
+        });
+      });
+
+      const prevBest = {};
+      prevSch.forEach(s => {
+        (s.items || []).forEach(it => {
+          const w = Number(it.weight) || 0;
+          const eq = it.equip || "徒手";
+          const key = `${it.name}__${eq}`;
+          if (!prevBest[key] || w > prevBest[key]) prevBest[key] = w;
+        });
+      });
+
+      const prs = [];
+      Object.keys(curBest).forEach(key => {
+        const cur = curBest[key];
+        const prevW = prevBest[key] || 0;
+        if (cur.weight > prevW && cur.weight > 0) {
+          const diff = +(cur.weight - prevW).toFixed(1);
+          prs.push({ name: cur.name, equip: cur.equip, diffText: `+${diff} kg` });
+        }
+      });
+
+      const feedbacks = monthSch.map(s => s.studentFeedback).filter(Boolean);
+      newReviews[ym] = {
+        coachCount: `${coachCount} 次`,
+        selfCount: `${selfCount} 次`,
+        prs: prs.slice(0, 5),
+        categoryDist: EXERCISE_CATEGORIES.map(c => ({ category: c, sets: catCounts[c] || 0 })),
+        summary: feedbacks.length
+          ? `最新訓練心得：「${feedbacks[0]}」`
+          : "持續累積動作控制與呼吸穩定度，穩健推進各肌群訓練表現。"
+      };
+    });
+    MONTHLY_REVIEWS = newReviews;
+
+    const revSel = document.getElementById("reviewMonthSelect");
+    if (revSel) {
+      revSel.innerHTML = sortedMonths.map(ym => {
+        const [y, m] = ym.split("-");
+        return `<option value="${ym}">${y} 年 ${Number(m)} 月</option>`;
+      }).join("");
+    }
+  }
+
+  function renderStrengthChart(exerciseName, equipName) {
+    const keys = Object.keys(EXERCISE_EQUIP_DATA);
+    const exObj = EXERCISE_EQUIP_DATA[exerciseName] || EXERCISE_EQUIP_DATA[keys[0]];
+    if (!exObj) return;
+    const activeName = EXERCISE_EQUIP_DATA[exerciseName] ? exerciseName : keys[0];
+    const targetEquip = equipName || exObj.defaultEquip || "槓鈴";
+    syncEquipmentUI(targetEquip);
+
+    const points = exObj.series[targetEquip] || [];
+    const svgBox = document.getElementById("strengthSvgContainer");
+    const insightsBox = document.getElementById("strengthInsightsContainer");
+
+    if (!points.length) {
+      svgBox.innerHTML = `
+        <div style="padding: 34px 12px; text-align: center; color: var(--text-muted); font-size: 14px;">
+          目前「${activeName}｜${targetEquip}」尚無歷史負重紀錄
+        </div>
+      `;
+    } else {
+      const W = 310, H = 168, padL = 34, padR = 20, padT = 22, padB = 28;
+      const weights = points.map(p => p.weight);
+      const minW = Math.max(0, Math.min(...weights) - 5);
+      const maxW = Math.max(...weights) + 5;
+      const rangeW = Math.max(5, maxW - minW);
+
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? W / 2 : padL + (i / (points.length - 1)) * (W - padL - padR);
+        const y = padT + (1 - (p.weight - minW) / rangeW) * (H - padT - padB);
+        return { ...p, x, y };
+      });
+
+      const polyPoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const gridLines = [0, 0.5, 1].map(t => {
+        const gy = padT + t * (H - padT - padB);
+        const val = Math.round(maxW - t * rangeW);
+        return `
+          <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#E2DDD4" stroke-dasharray="3 3" />
+          <text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8C857B">${val}</text>
+        `;
+      }).join("");
+
+      const dots = coords.map(c => {
+        const fill = c.type === "coach" ? "#593C31" : "#FAF8F5";
+        const labelVal = Number(c.weight) === 0 ? "徒手" : c.weight;
+        return `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="${fill}" stroke="#593C31" stroke-width="2.2" />
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1D1B">${labelVal}</text>
+          <text x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#5C5750">${c.date}</text>
+        `;
+      }).join("");
+
+      svgBox.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block; overflow:visible;">
+          ${gridLines}
+          <polyline fill="none" stroke="#593C31" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    const firstW = points.length ? points[0].weight : 0;
+    const latestPoint = points.length ? points[points.length - 1] : null;
+    const bestPoint = points.length
+      ? points.reduce((best, cur) => (cur.weight >= best.weight ? cur : best), points[0])
+      : null;
+    const diffW = latestPoint ? +(latestPoint.weight - firstW).toFixed(1) : 0;
+    const diffText = points.length ? `${diffW >= 0 ? "+" : ""}${diffW} kg` : "尚無數據";
+    const diffSub = points.length
+      ? `${Number(firstW) === 0 ? "徒手" : firstW + " kg"} → ${Number(latestPoint.weight) === 0 ? "徒手" : latestPoint.weight + " kg"}`
+      : `${targetEquip} 尚未建立曲線`;
+    const bestText = bestPoint ? (Number(bestPoint.weight) === 0 ? "徒手" : `${bestPoint.weight} kg`) : "--";
+    const bestSub = bestPoint ? `${bestPoint.reps} × ${bestPoint.sets} 組（${bestPoint.date}）` : "切換其他常用器材查看";
+
+    insightsBox.innerHTML = `
+      <div class="strength-kpi-grid">
+        <div class="strength-kpi-box">
+          <div class="strength-kpi-label">累積進步幅度</div>
+          <div class="strength-kpi-value">${diffText}</div>
+          <div class="strength-kpi-sub">${diffSub}</div>
+        </div>
+        <div class="strength-kpi-box">
+          <div class="strength-kpi-label">最佳負重紀錄</div>
+          <div class="strength-kpi-value">${bestText}</div>
+          <div class="strength-kpi-sub">${bestSub}</div>
+        </div>
+      </div>
+      <div class="strength-focus-card">
+        <div class="strength-focus-block">
+          <div class="strength-focus-head">
+            <span class="strength-focus-title">核心發力提醒</span>
+            <span class="strength-focus-badge">${activeName}</span>
+          </div>
+          <div class="strength-focus-text">${exObj.cue}</div>
+        </div>
+        <div class="strength-focus-block">
+          <div class="strength-focus-head">
+            <span class="strength-focus-title">教練階段觀察與目標</span>
+            <span class="strength-focus-badge">動作控制</span>
+          </div>
+          <div class="strength-focus-text">${exObj.stage}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  let selectedInbodyMetrics = ["weight"];
+
+  function renderInbodyChart(metricKey, toggleMode = false) {
+    if (metricKey) {
+      if (toggleMode) {
+        const exists = selectedInbodyMetrics.includes(metricKey);
+        if (exists) {
+          if (selectedInbodyMetrics.length <= 1) {
+            showToast("至少保留一項顯示指標");
+            return;
+          }
+          selectedInbodyMetrics = selectedInbodyMetrics.filter(k => k !== metricKey);
+        } else {
+          selectedInbodyMetrics = [...selectedInbodyMetrics, metricKey];
+        }
+      } else {
+        selectedInbodyMetrics = [metricKey];
+      }
+    }
+    const container = document.getElementById("inbodySvgContainer");
+    const photoListContainer = document.getElementById("inbodyPhotoListContainer");
+    if (!container) return;
+
+    const metricOrder = ["weight", "smm", "pbf"];
+    const activeKeys = metricOrder.filter(k => selectedInbodyMetrics.includes(k));
+
+    document.querySelectorAll("#inbodyMetricTabs .chart-equip-tab").forEach(btn => {
+      btn.classList.toggle("active", activeKeys.includes(btn.dataset.inbodyMetric));
+    });
+
+    const metricMeta = {
+      weight: { label: "體重", marker: "●", unit: "kg", pad: 1.5, color: "#593C31", dash: "", hollow: false },
+      smm: { label: "肌肉量", marker: "●", unit: "kg", pad: 0.8, color: "#966246", dash: "", hollow: false },
+      pbf: { label: "體脂率", marker: "○", unit: "%", pad: 1.2, color: "#6E655C", dash: "4 3", hollow: true }
+    };
+
+    const legendEl = document.getElementById("inbodyMetricLegend");
+    if (legendEl) {
+      legendEl.innerHTML = activeKeys.map(k => {
+        const m = metricMeta[k];
+        return `<span style="color:${m.color}; font-weight:700; white-space:nowrap;">${m.marker} ${m.label}(${m.unit})</span>`;
+      }).join("");
+    }
+
+    if (!INBODY_SERIES.length) {
+      container.innerHTML = `<div style="padding: 36px 12px; text-align:center; color:var(--text-muted); font-size:14px;">尚無體重或 InBody 檢測紀錄，可點擊右下角「+ 記體重」開始追蹤</div>`;
+      if (photoListContainer) photoListContainer.innerHTML = "";
+      return;
+    }
+
+    const isMulti = activeKeys.length > 1;
+    const W = 310, H = 176, padL = isMulti ? 22 : 34, padR = 22, padT = 24, padB = 30;
+    const totalCols = INBODY_SERIES.length;
+
+    const seriesLayouts = activeKeys.map(k => {
+      const m = metricMeta[k];
+      const validItems = INBODY_SERIES
+        .map((d, colIdx) => ({ d, colIdx }))
+        .filter(({ d }) => d[k] !== null && d[k] !== undefined && !Number.isNaN(Number(d[k])));
+      const vals = validItems.map(({ d }) => Number(d[k]));
+      const minV = vals.length ? Math.max(0, Math.min(...vals) - m.pad) : 0;
+      const maxV = vals.length ? Math.max(...vals) + m.pad : 10;
+      const rangeV = Math.max(1, maxV - minV);
+
+      const coords = validItems.map(({ d, colIdx }) => {
+        const val = Number(d[k]);
+        const x = totalCols === 1 ? W / 2 : padL + (colIdx / (totalCols - 1)) * (W - padL - padR);
+        const y = padT + (1 - (val - minV) / rangeV) * (H - padT - padB);
+        const isSelfWeight = k === "weight" && d.weightSource === "self";
+        return { key: k, colIdx, label: d.label, val, x, y, meta: m, isSelfWeight };
+      });
+      return { key: k, meta: m, minV, maxV, rangeV, coords };
+    });
+
+    const singleLayout = seriesLayouts[0];
+    const gridLines = [0, 0.5, 1].map(t => {
+      const gy = padT + t * (H - padT - padB);
+      const axisText = !isMulti && singleLayout
+        ? `<text x="${padL - 6}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#8C857B">${(singleLayout.maxV - t * singleLayout.rangeV).toFixed(1)}</text>`
+        : "";
+      return `
+        <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#E2DDD4" stroke-dasharray="3 3" />
+        ${axisText}
+      `;
+    }).join("");
+
+    const polylinesSvg = seriesLayouts.map(sl => {
+      if (sl.coords.length < 2) return "";
+      const polyPoints = sl.coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const dashAttr = sl.meta.dash ? ` stroke-dasharray="${sl.meta.dash}"` : "";
+      return `<polyline fill="none" stroke="${sl.meta.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"${dashAttr} points="${polyPoints}" />`;
+    }).join("");
+
+    const labelYMap = {};
+    INBODY_SERIES.forEach((_, colIdx) => {
+      const colPts = seriesLayouts
+        .map(sl => sl.coords.find(c => c.colIdx === colIdx))
+        .filter(Boolean)
+        .sort((a, b) => a.y - b.y);
+
+      if (colPts.length === 1) {
+        labelYMap[`${colPts[0].key}-${colIdx}`] = colPts[0].y - 9;
+      } else if (colPts.length === 2) {
+        labelYMap[`${colPts[0].key}-${colIdx}`] = colPts[0].y - 8;
+        labelYMap[`${colPts[1].key}-${colIdx}`] = colPts[1].y + 15;
+      } else if (colPts.length === 3) {
+        labelYMap[`${colPts[0].key}-${colIdx}`] = colPts[0].y - 8;
+        labelYMap[`${colPts[2].key}-${colIdx}`] = colPts[2].y + 15;
+        const gapAbove = colPts[1].y - colPts[0].y;
+        const gapBelow = colPts[2].y - colPts[1].y;
+        labelYMap[`${colPts[1].key}-${colIdx}`] = gapAbove >= gapBelow ? colPts[1].y - 7 : colPts[1].y + 14;
+      }
+    });
+
+    const dotsAndLabelsSvg = seriesLayouts.map(sl => {
+      return sl.coords.map(c => {
+        const isHollowDot = sl.meta.hollow || c.isSelfWeight;
+        const fill = isHollowDot ? "#FAF8F5" : sl.meta.color;
+        const ly = labelYMap[`${c.key}-${c.colIdx}`] ?? (c.y - 9);
+        return `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${fill}" stroke="${sl.meta.color}" stroke-width="2.2" />
+          <text x="${c.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${sl.meta.color}" paint-order="stroke" stroke="#F2EFE9" stroke-width="3" stroke-linejoin="round">${c.val}${sl.meta.unit}</text>
+        `;
+      }).join("");
+    }).join("");
+
+    const xLabelsSvg = INBODY_SERIES.map((d, colIdx) => {
+      const x = totalCols === 1 ? W / 2 : padL + (colIdx / (totalCols - 1)) * (W - padL - padR);
+      return `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#5C5750">${d.label}</text>`;
+    }).join("");
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block; overflow:visible;">
+        ${gridLines}
+        ${polylinesSvg}
+        ${dotsAndLabelsSvg}
+        ${xLabelsSvg}
+      </svg>
+    `;
+
+    const buildInbodyCardContent = (item, prevItem, forLightbox = false) => {
+      const fullDate = item.fullDate || item.label;
+      const summaryText = item.coachSummary
+        || (prevItem ? `骨骼肌量變化至 ${item.smm ?? "--"} kg，體脂率調整為 ${item.pbf ?? "--"}%。` : "已建立身體組成檢測紀錄，持續追蹤肌肉量與體脂變化。");
+      const imgHtml = item.reportImageUrl
+        ? `<img src="${item.reportImageUrl}" alt="InBody 報告" class="${forLightbox ? "" : "inbody-preview-img"}" style="margin-bottom: 10px;">`
+        : "";
+      const metricsHtml = `
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
+          <div style="background:var(--card-sub); border-radius:10px; padding:8px; text-align:center;">
+            <div style="font-size:11px; color:var(--text-secondary);">體重</div>
+            <div style="font-size:14px; font-weight:700;">${item.weight ?? "--"} kg</div>
+          </div>
+          <div style="background:var(--card-sub); border-radius:10px; padding:8px; text-align:center;">
+            <div style="font-size:11px; color:var(--text-secondary);">骨骼肌量</div>
+            <div style="font-size:14px; font-weight:700; color:var(--accent-brown);">${item.smm ?? "--"} kg</div>
+          </div>
+          <div style="background:var(--card-sub); border-radius:10px; padding:8px; text-align:center;">
+            <div style="font-size:11px; color:var(--text-secondary);">體脂率</div>
+            <div style="font-size:14px; font-weight:700;">${item.pbf ?? "--"} %</div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.55;">
+          <strong style="color:var(--text-primary);">教練判讀：</strong>${summaryText}
+        </div>
+      `;
+      return imgHtml + metricsHtml;
+    };
+
+    if (photoListContainer) {
+      const fullInbodyRecords = INBODY_SERIES.filter(item => item.weightSource === "inbody" || item.smm !== null || item.pbf !== null || item.reportImageUrl);
+      const sortedRecords = fullInbodyRecords.map((item, idx) => ({
+        item,
+        prevItem: idx > 0 ? fullInbodyRecords[idx - 1] : null,
+        fullDate: item.fullDate || item.label
+      })).reverse();
+
+      photoListContainer.innerHTML = sortedRecords.map((rec, revIdx) => `
+        <div class="inbody-upload-card">
+          <div class="inbody-upload-header">
+            <span class="inbody-upload-title">${rec.fullDate}｜InBody 報告</span>
+          </div>
+          <div class="inbody-preview-box" data-inbody-rev-idx="${revIdx}" role="button" tabindex="0">
+            ${buildInbodyCardContent(rec.item, rec.prevItem, false)}
+          </div>
+        </div>
+      `).join("");
+
+      photoListContainer.querySelectorAll(".inbody-preview-box").forEach(boxEl => {
+        boxEl.addEventListener("click", () => {
+          const revIdx = Number(boxEl.dataset.inbodyRevIdx);
+          const targetRec = sortedRecords[revIdx];
+          if (!targetRec) return;
+          openLightbox(
+            `${targetRec.fullDate}｜InBody 身體組成報告`,
+            buildInbodyCardContent(targetRec.item, targetRec.prevItem, true)
+          );
+        });
+      });
+    }
+  }
+
+  function renderAssessmentReport() {
+    const student = STUDENTS_DB[currentStudentKey];
+    const reports = ASSESSMENT_REPORTS.length ? ASSESSMENT_REPORTS : [
+      {
+        date: "尚未建立",
+        title: "等待教練上傳評估報告",
+        breathingNote: "",
+        pelvisNote: "",
+        nextPlanNote: "",
+        reportImageUrl: ""
+      }
+    ];
+
+    const buildReportMarkup = (rep, forLightbox = false) => {
+      if (rep.reportImageUrl) {
+        return `<img src="${rep.reportImageUrl}" alt="${rep.date} ${rep.title}" style="${forLightbox ? "" : "max-height:440px; object-fit:contain;"}">`;
+      }
+      const bNote = rep.breathingNote || "教練評估完畢後，將上傳完整評估報告長圖於此顯示。";
+      const pNote = rep.pelvisNote || "點擊上方日期可切換歷次評估報告。";
+      const nNote = rep.nextPlanNote || "依現階段動作控制建立個人化訓練處方。";
+      return `
+        <div style="background:#FAF8F5; border:1px solid #E2DDD4; border-radius:12px; padding:14px;">
+          <div style="font-size:13px; font-weight:700; color:#593C31; margin-bottom:2px;">${rep.title}</div>
+          <div style="font-size:11.5px; color:#8C857B; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #E2DDD4;">受測學員：${currentStudentKey}（${student?.role || "會員"}）｜${rep.date}</div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">1. 呼吸與胸廓對位</div>
+            <div style="font-size:12.5px; color:#5C5750;">${bNote}</div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">2. 骨盆與下肢動力鏈</div>
+            <div style="font-size:12.5px; color:#5C5750;">${pNote}</div>
+          </div>
+          <div>
+            <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">3. 下階段訓練方向</div>
+            <div style="font-size:12.5px; color:#5C5750;">${nNote}</div>
+          </div>
+        </div>
+      `;
+    };
+
+    const reportDateSelect = document.getElementById("reportDateSelect");
+    const reportContainer = document.getElementById("reportImageContainer");
+
+    const renderSelectedReport = (idx) => {
+      const targetReport = reports[idx] || reports[0];
+      if (!targetReport || !reportContainer) return;
+      const htmlMarkup = buildReportMarkup(targetReport, false);
+      reportContainer.innerHTML = htmlMarkup;
+      reportContainer.onclick = () => openLightbox(`${targetReport.date} — ${targetReport.title}`, buildReportMarkup(targetReport, true));
+    };
+
+    if (reportDateSelect) {
+      reportDateSelect.innerHTML = reports
+        .map((rep, idx) => `<option value="${idx}">${rep.date} — ${rep.title}</option>`)
+        .join("");
+      reportDateSelect.onchange = (e) => renderSelectedReport(Number(e.target.value));
+    }
+    renderSelectedReport(0);
+
+    // 體態紀錄三面照（優先讀取真實照片連結，無照片時顯示基準示意圖）
+    const photoRecords = reports.map(rep => ({
+      date: rep.date,
+      angles: [
+        { key: "side", angle: "側面", url: rep.sidePhotoUrl || "", note: rep.sideNote || "側面中軸線與脊椎曲線觀察紀錄。" },
+        { key: "front", angle: "正面", url: rep.frontPhotoUrl || "", note: rep.frontNote || "正面雙肩、骨盆與下肢力線對稱觀察。" },
+        { key: "back", angle: "背面", url: rep.backPhotoUrl || "", note: rep.backNote || "背面肩胛貼合度與骨盆水平觀察。" }
+      ]
+    }));
+
+    function renderAngleMedia(ang, compact) {
+      if (ang.url) {
+        return `<img src="${ang.url}" alt="${ang.angle}體態照">`;
+      }
+      const w = compact ? 102 : 135;
+      const h = compact ? 136 : 180;
+      const cx = w / 2;
+      const shoulderTilt = ang.key === "front" ? -2.5 : 0;
+      const pelvisShift = ang.key === "side" ? 4.5 : 0;
+      return `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="display:block; border-radius: 7px; background: #FAF8F5;">
+          <line x1="${cx}" y1="10" x2="${cx}" y2="${h - 10}" stroke="#593C31" stroke-width="1" stroke-dasharray="3 3" />
+          <circle cx="${cx + pelvisShift * 0.5}" cy="28" r="10" fill="none" stroke="#593C31" stroke-width="2" />
+          <line x1="${cx + pelvisShift * 0.5}" y1="38" x2="${cx + pelvisShift}" y2="${h - 50}" stroke="#593C31" stroke-width="2.2" />
+          <line x1="${cx - 17}" y1="${52 + shoulderTilt}" x2="${cx + 17}" y2="${52 - shoulderTilt}" stroke="#593C31" stroke-width="2" />
+          <line x1="${cx + pelvisShift}" y1="${h - 50}" x2="${cx - 11}" y2="${h - 14}" stroke="#593C31" stroke-width="2" />
+          <line x1="${cx + pelvisShift}" y1="${h - 50}" x2="${cx + 11}" y2="${h - 14}" stroke="#593C31" stroke-width="2" />
+        </svg>
+      `;
+    }
+
+    const threeViewContainer = document.getElementById("threeViewListContainer");
+    const compareToggleBtn = document.getElementById("toggleThreeViewCompareBtn");
+    let isCompareMode = false;
+    let compareAngleKey = "side";
+    let compareLeftIdx = photoRecords.length > 1 ? 1 : 0;
+    let compareRightIdx = 0;
+
+    const renderThreeViewSection = () => {
+      if (!threeViewContainer) return;
+
+      if (compareToggleBtn) {
+        compareToggleBtn.classList.toggle("active", isCompareMode);
+        compareToggleBtn.setAttribute("aria-pressed", isCompareMode ? "true" : "false");
+        compareToggleBtn.textContent = isCompareMode ? "返回列表" : "前後對比";
+      }
+
+      if (!isCompareMode) {
+        threeViewContainer.innerHTML = photoRecords.map((rec, recIdx) => `
+          <div class="three-view-card" data-rec-idx="${recIdx}">
+            <div class="three-view-label">
+              <span>${rec.date}</span>
+            </div>
+            <div class="three-view-grid">
+              ${rec.angles.map((a, angleIdx) => `
+                <div class="three-view-item" data-rec-idx="${recIdx}" data-angle-idx="${angleIdx}">
+                  ${renderAngleMedia(a, true)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        threeViewContainer.querySelectorAll(".three-view-item").forEach(itemEl => {
+          itemEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const rec = photoRecords[Number(itemEl.dataset.recIdx)];
+            const ang = rec.angles[Number(itemEl.dataset.angleIdx)];
+            openLightbox(
+              `${rec.date}｜${ang.angle}體態觀察`,
+              renderAngleMedia(ang, false) + `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${ang.note}</p>`
+            );
+          });
+        });
+        return;
+      }
+
+      const angleTabs = [
+        { key: "side", label: "側面" },
+        { key: "front", label: "正面" },
+        { key: "back", label: "背面" }
+      ];
+      const leftRec = photoRecords[compareLeftIdx] || photoRecords[0];
+      const rightRec = photoRecords[compareRightIdx] || photoRecords[0];
+      const leftAng = leftRec.angles.find(a => a.key === compareAngleKey) || leftRec.angles[0];
+      const rightAng = rightRec.angles.find(a => a.key === compareAngleKey) || rightRec.angles[0];
+
+      const buildDateOptions = (selectedIdx) => photoRecords.map((rec, idx) =>
+        `<option value="${idx}" ${idx === selectedIdx ? "selected" : ""}>${rec.date}</option>`
+      ).join("");
+
+      threeViewContainer.innerHTML = `
+        <div class="three-view-compare-card">
+          <div class="compare-angle-tabs" role="group" aria-label="選擇對比角度">
+            ${angleTabs.map(t => `
+              <button type="button" class="compare-angle-btn ${t.key === compareAngleKey ? "active" : ""}" data-compare-angle="${t.key}">${t.label}</button>
+            `).join("")}
+          </div>
+          <div class="compare-side-grid">
+            <div class="compare-col">
+              <div class="compare-date-select-wrap">
+                <select class="compare-date-select" id="compareLeftDateSelect">
+                  ${buildDateOptions(compareLeftIdx)}
+                </select>
+                <span class="compare-date-caret">▼</span>
+              </div>
+              <div class="compare-photo-box" data-compare-side="left" role="button" tabindex="0">
+                ${renderAngleMedia(leftAng, false)}
+              </div>
+            </div>
+            <div class="compare-col">
+              <div class="compare-date-select-wrap">
+                <select class="compare-date-select" id="compareRightDateSelect">
+                  ${buildDateOptions(compareRightIdx)}
+                </select>
+                <span class="compare-date-caret">▼</span>
+              </div>
+              <div class="compare-photo-box" data-compare-side="right" role="button" tabindex="0">
+                ${renderAngleMedia(rightAng, false)}
+              </div>
+            </div>
+          </div>
+          <div class="compare-note-box">
+            <div class="compare-note-item"><span class="compare-note-date">${leftRec.date}：</span>${leftAng.note}</div>
+            <div class="compare-note-item"><span class="compare-note-date">${rightRec.date}：</span>${rightAng.note}</div>
+          </div>
+        </div>
+      `;
+
+      threeViewContainer.querySelectorAll(".compare-angle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          compareAngleKey = btn.dataset.compareAngle;
+          renderThreeViewSection();
+        });
+      });
+
+      document.getElementById("compareLeftDateSelect")?.addEventListener("change", (e) => {
+        compareLeftIdx = Number(e.target.value);
+        renderThreeViewSection();
+      });
+
+      document.getElementById("compareRightDateSelect")?.addEventListener("change", (e) => {
+        compareRightIdx = Number(e.target.value);
+        renderThreeViewSection();
+      });
+
+      threeViewContainer.querySelectorAll(".compare-photo-box").forEach(box => {
+        box.addEventListener("click", () => {
+          const isLeft = box.dataset.compareSide === "left";
+          const targetRec = isLeft ? leftRec : rightRec;
+          const targetAng = isLeft ? leftAng : rightAng;
+          openLightbox(
+            `${targetRec.date}｜${targetAng.angle}體態觀察`,
+            renderAngleMedia(targetAng, false) + `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${targetAng.note}</p>`
+          );
+        });
+      });
+    };
+
+    if (compareToggleBtn) {
+      compareToggleBtn.onclick = () => {
+        isCompareMode = !isCompareMode;
+        renderThreeViewSection();
+      };
+    }
+
+    renderThreeViewSection();
+  }
+
+  function renderMonthlyReview(monthKey) {
+    const keys = Object.keys(MONTHLY_REVIEWS);
+    const data = MONTHLY_REVIEWS[monthKey] || MONTHLY_REVIEWS[keys[0]];
+    if (!data) return;
+
+    document.getElementById("reviewCoachCount").textContent = data.coachCount;
+    document.getElementById("reviewSelfCount").textContent = data.selfCount;
+    document.getElementById("reviewSummaryText").textContent = data.summary;
+
+    const prListEl = document.getElementById("reviewPrList");
+    if (prListEl) {
+      const prs = data.prs || [];
+      prListEl.innerHTML = prs.length
+        ? prs.map(pr => `
+            <div class="review-pr-item">
+              <div class="review-pr-info">
+                <span class="review-pr-equip">${pr.equip}</span>
+                <span class="review-pr-name">${pr.name}</span>
+              </div>
+              <div class="review-pr-metrics">
+                <span class="review-pr-delta">${pr.diffText}</span>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="font-size:13.5px; color:var(--text-muted); text-align:center; padding:8px 0;">本月以動作控制與穩定度調整為主</div>`;
+    }
+
+    const distListEl = document.getElementById("reviewCategoryDistList");
+    const totalBadgeEl = document.getElementById("reviewTotalSetsBadge");
+    if (distListEl) {
+      const dist = data.categoryDist || [];
+      const totalSets = dist.reduce((acc, item) => acc + (Number(item.sets) || 0), 0);
+      if (totalBadgeEl) totalBadgeEl.textContent = `累積 ${totalSets} 組`;
+
+      distListEl.innerHTML = dist.map(item => {
+        const sets = Number(item.sets) || 0;
+        const pct = totalSets > 0 ? Math.round((sets / totalSets) * 100) : 0;
+        return `
+          <div class="review-dist-row">
+            <div class="review-dist-top">
+              <span class="review-dist-cat">${item.category}</span>
+              <span class="review-dist-val">${sets} 組（${pct}%）</span>
+            </div>
+            <div class="review-dist-track">
+              <div class="review-dist-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  function renderStudent(studentKey) {
+    currentStudentKey = studentKey;
+    currentDateIndex = 0;
+    isWorkoutExpanded = false;
+    const student = STUDENTS_DB[studentKey];
+    if (!student) return;
+    syncFloatingWeightDockVisibility();
+
+    document.getElementById("displayStudentName").textContent = studentKey;
+    document.getElementById("displayRoleBadge").textContent = student.role;
+    document.getElementById("primaryMetricLabel").textContent = student.metricLabel;
+    document.getElementById("primaryMetricValue").textContent = student.metricValue;
+    document.getElementById("primaryMetricSub").textContent = student.metricSub;
+
+    // 體驗學員鎖定不可預約自主訓練
+    const selfBtn = document.getElementById("openSelfSlotBtn");
+    if (selfBtn) {
+      const isTrial = student.role === "體驗學員";
+      selfBtn.disabled = isTrial;
+      selfBtn.textContent = isTrial ? "體驗方案未開放" : "預約自主訓練";
+    }
+
+    const nextBookingEl = document.getElementById("nextBookingValue");
+    if (nextBookingEl) {
+      nextBookingEl.innerHTML = `${student.nextBookingDate}<span class="next-booking-time">${student.nextBookingTime}</span>`;
+    }
+    document.getElementById("nextBookingSub").textContent = student.nextBookingSub;
+
+    updateDrawerSummary(student);
+
+    const dateSelect = document.getElementById("scheduleDateSelect");
+    if (dateSelect) {
+      const schedules = student.schedules || [];
+      dateSelect.innerHTML = schedules.length
+        ? schedules.map((s, idx) => {
+            const parts = s.date.split("-");
+            const shortLabel = parts.length === 3 ? `${parts[1]}/${parts[2]}` : s.date;
+            return `<option value="${idx}">${shortLabel}</option>`;
+          }).join("")
+        : `<option value="0">尚無紀錄</option>`;
+    }
+
+    rebuildDerivedProgressAndReviews();
+    renderWorkoutList();
+    renderAssessmentReport();
+    renderInbodyChart();
+    const firstMonth = document.getElementById("reviewMonthSelect")?.value;
+    if (firstMonth) renderMonthlyReview(firstMonth);
+  }
+
+  function setSelectedSelfEquip(equipName) {
+    const equipInput = document.getElementById("addSelfEquipSelect");
+    if (equipInput) equipInput.value = equipName;
+    document.querySelectorAll(".self-equip-chip").forEach(chip => {
+      chip.classList.toggle("active", chip.dataset.equip === equipName);
+    });
+  }
+
+  function renderSelfEquipCapsules(activeEquip) {
+    const primaryWrap = document.getElementById("selfPrimaryEquipCapsules");
+    const otherWrap = document.getElementById("selfOtherEquipCapsules");
+    const currentEquip = activeEquip || document.getElementById("addSelfEquipSelect")?.value || "槓鈴";
+
+    if (primaryWrap) {
+      primaryWrap.innerHTML = PRIMARY_EQUIPMENTS.map(eq => `
+        <button type="button" class="self-equip-chip ${eq === currentEquip ? "active" : ""}" data-equip="${eq}">${eq}</button>
+      `).join("");
+    }
+    if (otherWrap) {
+      otherWrap.innerHTML = OTHER_EQUIPMENTS.map(eq => `
+        <button type="button" class="self-equip-chip ${eq === currentEquip ? "active" : ""}" data-equip="${eq}">${eq}</button>
+      `).join("");
+    }
+    document.querySelectorAll(".self-equip-chip").forEach(chip => {
+      chip.addEventListener("click", () => setSelectedSelfEquip(chip.dataset.equip));
+    });
+    setSelectedSelfEquip(currentEquip);
+  }
+
+  function renderSelfExerciseOptions(category) {
+    selectedSelfCategory = category || "全部";
+    document.querySelectorAll("#selfCategoryTabs .category-filter-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cat === selectedSelfCategory);
+    });
+
+    const filtered = selectedSelfCategory === "全部"
+      ? EXERCISE_LIBRARY
+      : EXERCISE_LIBRARY.filter(item => item.category === selectedSelfCategory);
+
+    const exSelect = document.getElementById("addSelfExerciseSelect");
+    if (!exSelect) return;
+
+    exSelect.innerHTML = filtered.map(item =>
+      `<option value="${item.name}" data-equip="${item.defaultEquip}">${item.name}</option>`
+    ).join("");
+
+    if (filtered.length > 0) setSelectedSelfEquip(filtered[0].defaultEquip);
+  }
+
+  function renderSelfEditList() {
+    const container = document.getElementById("selfEditListContainer");
+    if (!container) return;
+    if (!selfDraftItems.length) {
+      container.innerHTML = `<div style="padding:14px; text-align:center; color:var(--text-muted); font-size:13.5px; background:var(--card-sub); border-radius:14px; margin-bottom:10px;">請從下方動作庫加入今日自主訓練動作</div>`;
+      return;
+    }
+    container.innerHTML = selfDraftItems.map((item, idx) => {
+      const curRir = item.rir !== undefined && item.rir !== null ? String(item.rir) : "";
+      return `
+        <div class="self-edit-item" data-idx="${idx}">
+          <div class="self-edit-top">
+            <div>
+              <div class="self-edit-name">${item.name}</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">器材：${item.equip}</div>
+            </div>
+            <button type="button" class="remove-item-btn" data-remove="${idx}">移除</button>
+          </div>
+          <div class="stepper-grid">
+            <div class="stepper-box">
+              <div class="stepper-label">重量 (kg)</div>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-act="w-dec" data-idx="${idx}">−</button>
+                <span class="step-val">${item.weight}</span>
+                <button type="button" class="step-btn" data-act="w-inc" data-idx="${idx}">+</button>
+              </div>
+            </div>
+            <div class="stepper-box">
+              <div class="stepper-label">次數</div>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-act="r-dec" data-idx="${idx}">−</button>
+                <span class="step-val">${item.repsNum}</span>
+                <button type="button" class="step-btn" data-act="r-inc" data-idx="${idx}">+</button>
+              </div>
+            </div>
+            <div class="stepper-box">
+              <div class="stepper-label">組數</div>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" data-act="s-dec" data-idx="${idx}">−</button>
+                <span class="step-val">${item.sets}</span>
+                <button type="button" class="step-btn" data-act="s-inc" data-idx="${idx}">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="rir-row">
+            <span class="rir-label">保留次數 (RIR)</span>
+            <div class="rir-controls">
+              <div class="rir-quick-group" role="group">
+                ${["0", "1", "2", "3"].map(val => `
+                  <button type="button" class="rir-chip ${curRir === val ? "active" : ""}" data-rir-chip="${val}" data-idx="${idx}">${val}</button>
+                `).join("")}
+              </div>
+              <input type="number" inputmode="numeric" min="0" max="10" class="rir-input" data-rir-input="${idx}" value="${curRir}" placeholder="自填">
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selfDraftItems.splice(Number(btn.dataset.remove), 1);
+        renderSelfEditList();
+      });
+    });
+
+    container.querySelectorAll(".step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const act = btn.dataset.act;
+        const target = selfDraftItems[idx];
+        if (!target) return;
+        if (act === "w-dec") target.weight = Math.max(0, +(target.weight - 2.5).toFixed(1));
+        if (act === "w-inc") target.weight = +(target.weight + 2.5).toFixed(1);
+        if (act === "r-dec") target.repsNum = Math.max(1, target.repsNum - 1);
+        if (act === "r-inc") target.repsNum += 1;
+        if (act === "s-dec") target.sets = Math.max(1, target.sets - 1);
+        if (act === "s-inc") target.sets += 1;
+        renderSelfEditList();
+      });
+    });
+
+    container.querySelectorAll(".rir-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const idx = Number(chip.dataset.idx);
+        const val = chip.dataset.rirChip;
+        const target = selfDraftItems[idx];
+        if (!target) return;
+        target.rir = String(target.rir) === val ? "" : val;
+        renderSelfEditList();
+      });
+    });
+
+    container.querySelectorAll(".rir-input").forEach(inputEl => {
+      inputEl.addEventListener("input", () => {
+        const idx = Number(inputEl.dataset.rirInput);
+        const target = selfDraftItems[idx];
+        if (!target) return;
+        const cleanVal = inputEl.value.trim();
+        target.rir = cleanVal;
+        inputEl.closest(".rir-row")?.querySelectorAll(".rir-chip").forEach(c => {
+          c.classList.toggle("active", c.dataset.rirChip === cleanVal);
+        });
+      });
+    });
+  }
+
+  // ==========================================
+  // 雲端資料載入與寫入函式 (GAS API v4)
+  // ==========================================
+  async function postToGAS(payload) {
+    try {
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    } catch (err) {
+      console.error("GAS POST 失敗:", err);
+      return { ok: false, error: err.message };
+    }
+  }
+
+  function applyCloudPayload(data) {
+    const stu = data.student;
+    if (!stu) return;
+
+    if (Array.isArray(data.equipment) && data.equipment.length > 0) {
+      PRIMARY_EQUIPMENTS = data.equipment.filter(e => e.isCommon).map(e => e.name);
+      OTHER_EQUIPMENTS = data.equipment.filter(e => !e.isCommon).map(e => e.name);
+    }
+
+    if (Array.isArray(data.exercises) && data.exercises.length > 0) {
+      EXERCISE_LIBRARY = data.exercises.map(ex => ({
+        category: ex.category || "矯正與啟動",
+        name: ex.name,
+        defaultEquip: ex.defaultEquip || "徒手",
+        cue: ex.cues || ex.focus || "維持呼吸與核心穩定。"
+      }));
+    }
+
+    const bookings = Array.isArray(data.bookings) ? data.bookings : [];
+    const coachBookings = bookings.filter(b => b.bookingType === "coach");
+    const selfBookings = bookings.filter(b => b.bookingType === "self");
+    const latestCoachBk = coachBookings[coachBookings.length - 1];
+    const latestSelfBk = selfBookings[selfBookings.length - 1];
+
+    const nextParts = formatNextBookingDateParts(stu.nextAppointment || latestCoachBk?.confirmedSlot || "");
+    const workouts = (Array.isArray(data.workouts) ? data.workouts : [])
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    STUDENTS_DB[stu.name] = {
+      name: stu.name,
+      role: stu.role || "正式會員",
+      coach: stu.coach || "KAI",
+      metricLabel: stu.role === "合購共享" ? "共享剩餘" : "剩餘堂數",
+      metricValue: `${stu.remainingSessions ?? 0} 堂`,
+      metricSub: "已與後台系統即時同步",
+      nextBookingDate: nextParts.dateText,
+      nextBookingTime: nextParts.timeText,
+      nextBookingSub: "私人教練課程",
+      activeCoachBookingId: latestCoachBk?.bookingId || "",
+      nextWeekTime: latestCoachBk?.confirmedSlot || stu.nextAppointment || "尚未排定下週時段",
+      nextWeekState: latestCoachBk?.studentConfirm || latestCoachBk?.status || "已排定",
+      nextWeekWishText: latestCoachBk?.wishes?.length ? `志願：${latestCoachBk.wishes.join("、")}` : "尚未送出下週新增志願",
+      selfBookingState: latestSelfBk?.status || "尚未預約",
+      selfBookingText: latestSelfBk
+        ? `${latestSelfBk.date}｜${latestSelfBk.approvedSlot || (latestSelfBk.wishes || []).join(" / ")}`
+        : (stu.role === "體驗學員" ? "體驗方案未開放自主訓練" : "尚未預約自主訓練"),
+      schedules: workouts
+    };
+
+    INBODY_SERIES = (Array.isArray(data.inbodyRecords) ? data.inbodyRecords : [])
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(r => {
+        const dParts = (r.date || "").split("-");
+        const shortLabel = dParts.length === 3 ? `${dParts[1]}/${dParts[2]}` : r.date;
+        return {
+          label: shortLabel,
+          fullDate: r.date,
+          weight: r.weight !== null && r.weight !== "" ? Number(r.weight) : null,
+          smm: r.smm !== null && r.smm !== "" ? Number(r.smm) : null,
+          pbf: r.pbf !== null && r.pbf !== "" ? Number(r.pbf) : null,
+          weightSource: r.weightSource || "inbody",
+          reportImageUrl: r.reportImageUrl || "",
+          coachSummary: r.coachSummary || ""
+        };
+      });
+
+    ASSESSMENT_REPORTS = (Array.isArray(data.assessments) ? data.assessments : [])
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const memberSelect = document.getElementById("memberSelect");
+    const switcherWrap = document.getElementById("memberSwitcherWrap");
+    if (memberSelect) {
+      memberSelect.innerHTML = `<option value="${stu.name}">${stu.name}</option>`;
+      memberSelect.value = stu.name;
+    }
+    if (switcherWrap) {
+      switcherWrap.style.display = "none";
+    }
+
+    renderStudent(stu.name);
+    renderEquipSheetGrids();
+    renderSelfEquipCapsules("槓鈴");
+    const firstEx = document.getElementById("exerciseChartSelect")?.value;
+    if (firstEx) renderStrengthChart(firstEx);
+  }
+
+  // 事件綁定
+  document.getElementById("viewportToggleBtn")?.addEventListener("click", (e) => {
+    const isFull = document.body.classList.toggle("full-width-mode");
+    e.target.textContent = isFull ? "寬版預覽" : "手機 390px";
+  });
+
+  document.getElementById("bookingDrawerToggle")?.addEventListener("click", () => {
+    const drawer = document.getElementById("bookingDrawer");
+    setDrawerOpen(!drawer.classList.contains("open"));
+  });
+
+  document.getElementById("btnConfirmOnTime")?.addEventListener("click", async () => {
+    const student = STUDENTS_DB[currentStudentKey];
+    if (!student) return;
+    student.nextWeekState = "已確認準時";
+    document.getElementById("adjustReasonBox")?.classList.add("hidden");
+    updateDrawerSummary(student);
+    showToast("已回覆教練：下週課程會準時出席");
+    if (student.activeCoachBookingId) {
+      await postToGAS({
+        action: "confirm_slot",
+        bookingId: student.activeCoachBookingId,
+        studentConfirm: "已確認準時"
+      });
+    }
+  });
+
+  document.getElementById("btnNeedReschedule")?.addEventListener("click", () => {
+    const box = document.getElementById("adjustReasonBox");
+    box?.classList.remove("hidden");
+    document.getElementById("adjustReasonInput")?.focus();
+  });
+
+  document.getElementById("btnSubmitAdjustReason")?.addEventListener("click", async () => {
+    const reason = document.getElementById("adjustReasonInput")?.value.trim();
+    if (!reason) {
+      showToast("請填寫需微調的原因");
+      return;
+    }
+    const student = STUDENTS_DB[currentStudentKey];
+    if (!student) return;
+    student.nextWeekState = "需微調";
+    student.nextWeekWishText = `微調原因：${reason}`;
+    document.getElementById("adjustReasonBox")?.classList.add("hidden");
+    updateDrawerSummary(student);
+    showToast("已送出時段微調申請給教練");
+    if (student.activeCoachBookingId) {
+      await postToGAS({
+        action: "confirm_slot",
+        bookingId: student.activeCoachBookingId,
+        status: "需微調",
+        studentConfirm: "需微調",
+        adjustReason: reason
+      });
+    }
+  });
+
+  document.getElementById("openNextWeekBtn")?.addEventListener("click", () => openModal("nextWeekModal"));
+  document.getElementById("openSelfSlotBtn")?.addEventListener("click", () => {
+    const student = STUDENTS_DB[currentStudentKey];
+    if (student?.role === "體驗學員") return;
+    openModal("selfSlotModal");
+  });
+
+  document.getElementById("prevDateBtn")?.addEventListener("click", () => {
+    const schedules = STUDENTS_DB[currentStudentKey]?.schedules || [];
+    if (currentDateIndex < schedules.length - 1) {
+      currentDateIndex += 1;
+      renderWorkoutList();
+    }
+  });
+
+  document.getElementById("nextDateBtn")?.addEventListener("click", () => {
+    if (currentDateIndex > 0) {
+      currentDateIndex -= 1;
+      renderWorkoutList();
+    }
+  });
+
+  document.getElementById("scheduleDateSelect")?.addEventListener("change", (e) => {
+    currentDateIndex = Number(e.target.value);
+    renderWorkoutList();
+  });
+
+  document.querySelectorAll(".dock-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const targetId = btn.dataset.target;
+      ["tab-schedule", "tab-progress", "tab-assessment", "tab-review"].forEach(id => {
+        document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
+      });
+      if (targetId === "tab-progress") {
+        const exName = document.getElementById("exerciseChartSelect").value;
+        renderStrengthChart(exName, selectedChartEquip);
+        renderInbodyChart();
+      }
+    });
+  });
+
+  document.getElementById("subTabStrength")?.addEventListener("click", () => {
+    document.getElementById("subTabStrength").classList.add("active");
+    document.getElementById("subTabInbody").classList.remove("active");
+    document.getElementById("strengthChartPane").classList.remove("hidden");
+    document.getElementById("inbodyChartPane").classList.add("hidden");
+  });
+
+  document.getElementById("subTabInbody")?.addEventListener("click", () => {
+    document.getElementById("subTabInbody").classList.add("active");
+    document.getElementById("subTabStrength").classList.remove("active");
+    document.getElementById("inbodyChartPane").classList.remove("hidden");
+    document.getElementById("strengthChartPane").classList.add("hidden");
+    renderInbodyChart();
+  });
+
+  document.querySelectorAll("#inbodyMetricTabs .chart-equip-tab").forEach(btn => {
+    btn.addEventListener("click", () => renderInbodyChart(btn.dataset.inbodyMetric, true));
+  });
+
+  const weightDockHiddenDateMap = {};
+  function getTodayDateStr() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
+
+  function isWeightDockHiddenToday(studentKey) {
+    const todayStr = getTodayDateStr();
+    if (weightDockHiddenDateMap[studentKey] === todayStr) return true;
+    try { return localStorage.getItem(`ss_hide_weight_circle_${studentKey}`) === todayStr; } catch (e) { return false; }
+  }
+
+  function hideWeightDockForToday(studentKey) {
+    const todayStr = getTodayDateStr();
+    weightDockHiddenDateMap[studentKey] = todayStr;
+    try { localStorage.setItem(`ss_hide_weight_circle_${studentKey}`, todayStr); } catch (e) {}
+    document.getElementById("weightLogForm")?.classList.add("hidden");
+    document.getElementById("floatingWeightDock")?.classList.add("hidden");
+  }
+
+  function syncFloatingWeightDockVisibility() {
+    const dockEl = document.getElementById("floatingWeightDock");
+    if (dockEl) dockEl.classList.toggle("hidden", isWeightDockHiddenToday(currentStudentKey));
+  }
+
+  function openFloatingWeightForm() {
+    const dockEl = document.getElementById("floatingWeightDock");
+    const formEl = document.getElementById("weightLogForm");
+    const dateInput = document.getElementById("selfWeightDate");
+    const weightInput = document.getElementById("selfWeightInput");
+    if (!formEl) return;
+    dockEl?.classList.remove("hidden");
+    formEl.classList.remove("hidden");
+    if (dateInput && !dateInput.value) dateInput.value = getTodayDateStr();
+    const latestWeightEntry = [...INBODY_SERIES].reverse().find(d => d.weight !== null && d.weight !== undefined);
+    if (weightInput && latestWeightEntry) weightInput.value = Number(latestWeightEntry.weight).toFixed(1);
+  }
+
+  document.getElementById("toggleWeightLogBtn")?.addEventListener("click", () => {
+    const formEl = document.getElementById("weightLogForm");
+    if (!formEl) return;
+    if (formEl.classList.contains("hidden")) openFloatingWeightForm();
+    else formEl.classList.add("hidden");
+  });
+
+  document.getElementById("dismissWeightDockBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideWeightDockForToday(currentStudentKey);
+    showToast("今日已關閉體重提醒");
+  });
+
+  document.getElementById("inbodyInlineWeightBtn")?.addEventListener("click", () => openFloatingWeightForm());
+
+  document.getElementById("cancelWeightLogBtn")?.addEventListener("click", () => {
+    document.getElementById("weightLogForm")?.classList.add("hidden");
+    syncFloatingWeightDockVisibility();
+  });
+
+  document.getElementById("weightStepDecBtn")?.addEventListener("click", () => {
+    const inputEl = document.getElementById("selfWeightInput");
+    if (inputEl) inputEl.value = Math.max(20, +((parseFloat(inputEl.value) || 56.8) - 0.1).toFixed(1)).toFixed(1);
+  });
+
+  document.getElementById("weightStepIncBtn")?.addEventListener("click", () => {
+    const inputEl = document.getElementById("selfWeightInput");
+    if (inputEl) inputEl.value = Math.min(250, +((parseFloat(inputEl.value) || 56.8) + 0.1).toFixed(1)).toFixed(1);
+  });
+
+  document.getElementById("saveWeightLogBtn")?.addEventListener("click", async () => {
+    const dateVal = document.getElementById("selfWeightDate")?.value;
+    const weightVal = parseFloat(document.getElementById("selfWeightInput")?.value);
+    if (!dateVal) { showToast("請選擇紀錄日期"); return; }
+    if (Number.isNaN(weightVal) || weightVal < 20 || weightVal > 250) { showToast("請輸入有效體重數值"); return; }
+
+    const parts = dateVal.split("-");
+    const shortLabel = parts.length === 3 ? `${parts[1]}/${parts[2]}` : dateVal;
+    const roundedW = +weightVal.toFixed(1);
+
+    const existing = INBODY_SERIES.find(item => item.fullDate === dateVal || item.label === shortLabel);
+    if (existing) {
+      existing.weight = roundedW;
+      if (existing.smm === null && existing.pbf === null) existing.weightSource = "self";
+    } else {
+      INBODY_SERIES.push({
+        label: shortLabel,
+        fullDate: dateVal,
+        weight: roundedW,
+        smm: null,
+        pbf: null,
+        weightSource: "self"
+      });
+      INBODY_SERIES.sort((a, b) => (a.fullDate || a.label).localeCompare(b.fullDate || b.label));
+    }
+
+    if (!selectedInbodyMetrics.includes("weight")) {
+      selectedInbodyMetrics = ["weight", ...selectedInbodyMetrics];
+    }
+    renderInbodyChart();
+    hideWeightDockForToday(currentStudentKey);
+    showToast(`已儲存 ${shortLabel} 體重 ${roundedW} kg`);
+
+    await postToGAS({
+      action: "save_inbody",
+      record: {
+        date: dateVal,
+        studentName: currentStudentKey,
+        weightSource: "self",
+        weight: roundedW,
+        smm: "",
+        pbf: "",
+        coachSummary: "學員日常體重打卡"
+      }
+    });
+  });
+
+  document.getElementById("exerciseChartSelect")?.addEventListener("change", (e) => {
+    const exObj = EXERCISE_EQUIP_DATA[e.target.value];
+    renderStrengthChart(e.target.value, exObj ? exObj.defaultEquip : "槓鈴");
+  });
+
+  document.querySelectorAll("#equipmentQuickTabs .chart-equip-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      renderStrengthChart(document.getElementById("exerciseChartSelect").value, btn.dataset.equip);
+    });
+  });
+
+  document.getElementById("openEquipSheetBtn")?.addEventListener("click", () => {
+    renderEquipSheetGrids(selectedChartEquip);
+    openModal("equipPickerModal");
+  });
+
+  document.getElementById("reviewMonthSelect")?.addEventListener("change", (e) => renderMonthlyReview(e.target.value));
+  document.getElementById("prevMonthBtn")?.addEventListener("click", () => {
+    const sel = document.getElementById("reviewMonthSelect");
+    if (sel && sel.selectedIndex < sel.options.length - 1) { sel.selectedIndex += 1; renderMonthlyReview(sel.value); }
+  });
+  document.getElementById("nextMonthBtn")?.addEventListener("click", () => {
+    const sel = document.getElementById("reviewMonthSelect");
+    if (sel && sel.selectedIndex > 0) { sel.selectedIndex -= 1; renderMonthlyReview(sel.value); }
+  });
+
+  function updateNextWeekCount() {
+    const count = document.querySelectorAll("#nextWeekPresets .selected, #nextWeekSlots .selected").length;
+    document.getElementById("nextWeekCount").textContent = String(count);
+  }
+
+  document.querySelectorAll("#nextWeekPresets .preset-chip, #nextWeekSlots .slot-chip").forEach(chip => {
+    chip.addEventListener("click", () => { chip.classList.toggle("selected"); updateNextWeekCount(); });
+  });
+
+  document.getElementById("submitNextWeekBtn")?.addEventListener("click", async () => {
+    const chosen = Array.from(document.querySelectorAll("#nextWeekPresets .selected, #nextWeekSlots .selected"))
+      .map(el => el.dataset.preset || el.dataset.slot);
+    const avoidNote = document.getElementById("avoidDateNote").value.trim();
+    if (!chosen.length && !avoidNote) { showToast("請至少選擇一個可上課時段"); return; }
+
+    const student = STUDENTS_DB[currentStudentKey];
+    student.nextWeekState = "已送出志願";
+    student.nextWeekWishText = `志願：${chosen.join("、")}${avoidNote ? `（避開：${avoidNote}）` : ""}`;
+    updateDrawerSummary(student);
+    closeModal("nextWeekModal");
+    setDrawerOpen(true);
+    showToast("已送出下週上課時段志願");
+
+    const res = await postToGAS({
+      action: "submit_wish",
+      booking: {
+        studentName: currentStudentKey,
+        targetWeek: "下週排課",
+        wishes: chosen,
+        avoidNote
+      }
+    });
+    if (res.ok && res.bookingId) student.activeCoachBookingId = res.bookingId;
+  });
+
+  document.querySelectorAll(".wish-slot-group .wish-slot-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const group = chip.closest(".wish-slot-group");
+      const targetId = group?.dataset.targetInput;
+      const hiddenInput = targetId ? document.getElementById(targetId) : null;
+      const wasSelected = chip.classList.contains("selected");
+      group?.querySelectorAll(".wish-slot-chip").forEach(btn => btn.classList.remove("selected"));
+      if (wasSelected && targetId !== "selfTime1") {
+        if (hiddenInput) hiddenInput.value = "";
+      } else {
+        chip.classList.add("selected");
+        if (hiddenInput) hiddenInput.value = chip.dataset.time || "";
+      }
+    });
+  });
+
+  document.getElementById("submitSelfSlotBtn")?.addEventListener("click", async () => {
+    const d1 = document.getElementById("selfDate1").value;
+    const t1 = document.getElementById("selfTime1").value;
+    const d2 = document.getElementById("selfDate2").value;
+    const t2 = document.getElementById("selfTime2").value;
+    const d3 = document.getElementById("selfDate3").value;
+    const t3 = document.getElementById("selfTime3").value;
+    if (!d1 || !t1) { showToast("請填寫第一志願日期與時段"); return; }
+
+    const wishes = [
+      `${d1} ${t1}`,
+      d2 && t2 ? `${d2} ${t2}` : "",
+      d3 && t3 ? `${d3} ${t3}` : ""
+    ].filter(Boolean);
+
+    const student = STUDENTS_DB[currentStudentKey];
+    student.selfBookingState = "審核中";
+    student.selfBookingText = formatDateSlot(d1, t1);
+    updateDrawerSummary(student);
+    closeModal("selfSlotModal");
+    setDrawerOpen(true);
+    showToast("已送出自主訓練時段預約");
+
+    await postToGAS({
+      action: "submit_self_booking",
+      booking: {
+        studentName: currentStudentKey,
+        date: d1,
+        wishes
+      }
+    });
+  });
+
+  document.querySelectorAll("#selfCategoryTabs .category-filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => renderSelfExerciseOptions(btn.dataset.cat));
+  });
+
+  document.getElementById("openRecordSelfBtn")?.addEventListener("click", () => {
+    const student = STUDENTS_DB[currentStudentKey];
+    const baseSchedule = student?.schedules?.[0];
+    selfDraftItems = baseSchedule ? baseSchedule.items.map(it => ({
+      name: it.name,
+      category: it.category || "",
+      equip: it.equip || "徒手",
+      weight: Number(it.weight) || 0,
+      repsNum: parseInt(it.reps, 10) || 10,
+      sets: Number(it.sets) || 3,
+      rir: it.rir ?? ""
+    })) : [];
+    document.getElementById("selfWorkoutFeedback").value = "";
+    renderSelfEquipCapsules("槓鈴");
+    renderSelfExerciseOptions("全部");
+    renderSelfEditList();
+    openModal("recordSelfModal");
+  });
+
+  document.getElementById("addSelfExerciseSelect")?.addEventListener("change", (e) => {
+    const matched = EXERCISE_LIBRARY.find(it => it.name === e.target.value);
+    if (matched?.defaultEquip) setSelectedSelfEquip(matched.defaultEquip);
+  });
+
+  document.getElementById("appendSelfExerciseBtn")?.addEventListener("click", () => {
+    const name = document.getElementById("addSelfExerciseSelect").value;
+    const equip = document.getElementById("addSelfEquipSelect").value;
+    const matched = EXERCISE_LIBRARY.find(it => it.name === name);
+    selfDraftItems.push({
+      name,
+      category: matched?.category || "矯正與啟動",
+      equip,
+      weight: equip === "徒手" ? 0 : 12,
+      repsNum: 10,
+      sets: 3,
+      rir: "",
+      cue: matched?.cue || "自主訓練紀錄，維持動作控制與呼吸節奏。"
+    });
+    renderSelfEditList();
+    showToast(`已加入：${name}（${equip}）`);
+  });
+
+  document.getElementById("saveSelfWorkoutBtn")?.addEventListener("click", async () => {
+    if (!selfDraftItems.length) { showToast("請至少保留一項訓練動作"); return; }
+    const todayStr = getTodayDateStr();
+    const feedback = document.getElementById("selfWorkoutFeedback").value.trim();
+    const student = STUDENTS_DB[currentStudentKey];
+
+    const newWorkout = {
+      date: todayStr,
+      startTime: "",
+      endTime: "",
+      studentName: currentStudentKey,
+      coach: student.coach || "KAI",
+      type: "自主訓練",
+      studentFeedback: feedback,
+      status: "已完成",
+      items: selfDraftItems.map(it => {
+        const matched = EXERCISE_LIBRARY.find(lib => lib.name === it.name);
+        const rirClean = it.rir !== undefined && it.rir !== null ? String(it.rir).trim() : "";
+        return {
+          name: it.name,
+          category: it.category || matched?.category || "矯正與啟動",
+          equip: it.equip,
+          weight: it.weight,
+          reps: `${it.repsNum} 下`,
+          sets: it.sets,
+          rir: rirClean,
+          cue: it.cue || matched?.cue || "自主訓練紀錄，維持動作控制與呼吸節奏。",
+          note: rirClean !== "" ? `自主完成（保留次數 ${rirClean} 下）` : "自主完成"
+        };
+      })
+    };
+
+    student.schedules.unshift(newWorkout);
+    closeModal("recordSelfModal");
+    renderStudent(currentStudentKey);
+    showToast("已儲存今日自主訓練課表並更新曲線");
+
+    await postToGAS({
+      action: "save_workout",
+      workout: newWorkout
+    });
+  });
+
+  // 首次綁定送出
+  document.getElementById("bindSubmitBtn")?.addEventListener("click", async () => {
+    const name = document.getElementById("bindNameInput").value.trim();
+    const phoneLast3 = document.getElementById("bindPhoneInput").value.trim();
+    const errEl = document.getElementById("bindErrorMsg");
+    const btn = document.getElementById("bindSubmitBtn");
+
+    if (!name || phoneLast3.length !== 3) {
+      errEl.textContent = "請完整輸入真實姓名與 3 碼手機末三碼";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "驗證資料中...";
+    errEl.classList.add("hidden");
+
+    const uid = currentLineUserId || ("WEB_" + name + "_" + phoneLast3);
+    const data = await postToGAS({
+      action: "bind_user",
+      name,
+      phoneLast3,
+      lineUserId: uid
+    });
+
+    if (!data.ok) {
+      errEl.textContent = data.error || "驗證失敗，請確認姓名與手機末三碼是否正確";
+      errEl.classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "完成驗證並進入系統";
+      return;
+    }
+
+    try { localStorage.setItem("ss_bound_uid", uid); } catch (e) {}
+    closeModal("bindModal");
+    document.getElementById("apiSyncBadge").textContent = "已連線後台系統";
+    applyCloudPayload(data);
+    showToast(`歡迎回來，${data.student.name}！`);
+  });
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop && backdrop.id !== "bindModal") backdrop.classList.remove("open");
+    });
+  });
+  document.getElementById("closeLightboxBtn")?.addEventListener("click", closeLightbox);
+  document.getElementById("imageLightbox")?.addEventListener("click", (e) => {
+    if (e.target.id === "imageLightbox") closeLightbox();
+  });
+
+  async function initApp() {
+    const syncBadge = document.getElementById("apiSyncBadge");
+    const urlParams = new URLSearchParams(window.location.search);
+    const previewName = urlParams.get("student") || "";
+
+    // 預設自主預約日期為明天與後天
+    const tmr = new Date(Date.now() + 86400000);
+    const dAfter = new Date(Date.now() + 172800000);
+    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const d1El = document.getElementById("selfDate1");
+    const d2El = document.getElementById("selfDate2");
+    if (d1El) d1El.value = fmt(tmr);
+    if (d2El) d2El.value = fmt(dAfter);
+
+    try {
+      if (window.liff && STUDENT_LIFF_ID) {
+        await liff.init({ liffId: STUDENT_LIFF_ID });
+        if (!liff.isLoggedIn()) { liff.login(); return; }
+        const profile = await liff.getProfile();
+        currentLineUserId = profile.userId;
+      }
+    } catch (e) {
+      console.warn("LIFF 初始化略過:", e);
+    }
+
+    if (!currentLineUserId) {
+      try { currentLineUserId = localStorage.getItem("ss_bound_uid") || ""; } catch (e) {}
+    }
+
+    const queryStr = currentLineUserId
+      ? `action=init_student&lineUserId=${encodeURIComponent(currentLineUserId)}`
+      : (previewName ? `action=init_student&studentName=${encodeURIComponent(previewName)}` : `action=init_student`);
+
+    try {
+      const res = await fetch(`${GAS_API_URL}?${queryStr}`);
+      const data = await res.json();
+
+      if (data.ok && data.needBind) {
+        if (syncBadge) syncBadge.textContent = "等待身分驗證";
+        openModal("bindModal");
+        return;
+      }
+
+      if (data.ok && data.student) {
+        if (syncBadge) syncBadge.textContent = "已連線後台系統";
+        applyCloudPayload(data);
+        return;
+      }
+    } catch (err) {
+      console.error("連線 GAS 失敗:", err);
+      if (syncBadge) syncBadge.textContent = "連線異常";
+      showToast("無法連線至資料庫，請檢查網路狀態");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+</script>
+</body>
+</html>
