@@ -4123,11 +4123,19 @@
       const listRowsHtml = orderedList.map((a, idx) => {
         const ord = orderMap[a.assessId] || (orderedList.length - idx);
         const isExpanded = collapsedAssessmentIds[a.assessId] === false;
+        const hasReport = Boolean(a.reportImageUrl || a.breathingNote || a.pelvisNote || a.nextPlanNote);
         const hasPhotos = Boolean(a.sidePhotoUrl || a.frontPhotoUrl || a.backPhotoUrl);
+        const typeBadges = [
+          hasReport ? `<span class="badge badge-brown">評估報告</span>` : "",
+          hasPhotos ? `<span class="badge badge-neutral">體態照</span>` : ""
+        ].filter(Boolean).join("");
         return `
           <div class="sub-card" style="margin-bottom:8px; padding:11px 13px;">
             <div class="history-record-header" style="margin-bottom:${isExpanded ? "8px" : "0"}; cursor:pointer;" onclick="selectedAssessmentIndex = ${idx}; toggleAssessmentItemExpand('${a.assessId}');">
-              <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${a.date}｜第 ${ord} 次紀錄</strong>
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${a.date}｜第 ${ord} 次紀錄</strong>
+                ${typeBadges}
+              </div>
               <div class="history-record-actions" onclick="event.stopPropagation();">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openEditAssessmentModal('${a.assessId}')">編輯</button>
                 <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="deleteAssessmentRecord('${a.assessId}')">刪除</button>

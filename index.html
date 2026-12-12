@@ -2425,7 +2425,13 @@
 
     <div class="report-section-header" style="margin-top: 4px;">
       <h2 class="report-section-title">體態紀錄</h2>
-      <button type="button" class="compare-mode-btn" id="toggleThreeViewCompareBtn" aria-pressed="false">前後對比</button>
+      <div style="display:inline-flex; align-items:center; gap:6px;">
+        <div class="report-date-select-wrap" id="threeViewDateSelectWrap" style="max-width: 145px;">
+          <select id="threeViewDateSelect" class="report-date-select" aria-label="選擇體態紀錄日期"></select>
+          <span class="report-date-caret">▼</span>
+        </div>
+        <button type="button" class="compare-mode-btn" id="toggleThreeViewCompareBtn" aria-pressed="false">前後對比</button>
+      </div>
     </div>
     <div id="threeViewListContainer"></div>
   </section>
@@ -3429,31 +3435,52 @@
 
   function renderAssessmentReport() {
     const student = STUDENTS_DB[currentStudentKey];
-    const reports = ASSESSMENT_REPORTS.length ? ASSESSMENT_REPORTS : [];
+    const allRecords = Array.isArray(ASSESSMENT_REPORTS) ? ASSESSMENT_REPORTS : [];
+
+    // 1. 評估報告下拉選單：僅納入真正有「評估報告長圖」或「三項評估文字」的紀錄（與體態照、InBody 完全獨立）
+    const reports = allRecords.filter(rep =>
+      Boolean(
+        (rep.reportImageUrl && String(rep.reportImageUrl).trim()) ||
+        (rep.breathingNote && String(rep.breathingNote).trim()) ||
+        (rep.pelvisNote && String(rep.pelvisNote).trim()) ||
+        (rep.nextPlanNote && String(rep.nextPlanNote).trim())
+      )
+    );
 
     const buildReportMarkup = (rep, forLightbox = false) => {
       if (rep.reportImageUrl) {
-        return `<img src="${rep.reportImageUrl}" alt="${rep.date} ${rep.title}" style="${forLightbox ? "" : "max-height:440px; object-fit:contain;"}">`;
+        return `<img src="${rep.reportImageUrl}" alt="${rep.date} ${rep.title || "評估報告"}" style="${forLightbox ? "" : "max-height:440px; object-fit:contain;"}">`;
       }
-      const bNote = rep.breathingNote || "教練評估完畢後，將上傳完整評估報告長圖於此顯示。";
-      const pNote = rep.pelvisNote || "點擊上方日期可切換歷次評估報告。";
-      const nNote = rep.nextPlanNote || "依現階段動作控制建立個人化訓練處方。";
-      return `
-        <div style="background:#FAF8F5; border:1px solid #E2DDD4; border-radius:12px; padding:14px;">
-          <div style="font-size:13px; font-weight:700; color:#593C31; margin-bottom:2px;">${rep.title}</div>
-          <div style="font-size:11.5px; color:#8C857B; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #E2DDD4;">受測學員：${currentStudentKey}（${student?.role || "會員"}）｜${rep.date}</div>
+      const sections = [];
+      if (rep.breathingNote && String(rep.breathingNote).trim()) {
+        sections.push(`
           <div style="margin-bottom:8px;">
             <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">1. 呼吸與胸廓對位</div>
-            <div style="font-size:12.5px; color:#5C5750;">${bNote}</div>
+            <div style="font-size:12.5px; color:#5C5750;">${rep.breathingNote}</div>
           </div>
+        `);
+      }
+      if (rep.pelvisNote && String(rep.pelvisNote).trim()) {
+        sections.push(`
           <div style="margin-bottom:8px;">
             <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">2. 骨盆與下肢動力鏈</div>
-            <div style="font-size:12.5px; color:#5C5750;">${pNote}</div>
+            <div style="font-size:12.5px; color:#5C5750;">${rep.pelvisNote}</div>
           </div>
+        `);
+      }
+      if (rep.nextPlanNote && String(rep.nextPlanNote).trim()) {
+        sections.push(`
           <div>
             <div style="font-size:12.5px; font-weight:700; color:#1F1D1B;">3. 下階段訓練方向</div>
-            <div style="font-size:12.5px; color:#5C5750;">${nNote}</div>
+            <div style="font-size:12.5px; color:#5C5750;">${rep.nextPlanNote}</div>
           </div>
+        `);
+      }
+      return `
+        <div style="background:#FAF8F5; border:1px solid #E2DDD4; border-radius:12px; padding:14px;">
+          <div style="font-size:13px; font-weight:700; color:#593C31; margin-bottom:2px;">${rep.title || "動作評估報告"}</div>
+          <div style="font-size:11.5px; color:#8C857B; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #E2DDD4;">受測學員：${currentStudentKey}（${student?.role || "會員"}）｜${rep.date}</div>
+          ${sections.join("")}
         </div>
       `;
     };
@@ -3472,24 +3499,24 @@
       if (!targetReport) return;
       const htmlMarkup = buildReportMarkup(targetReport, false);
       reportContainer.innerHTML = htmlMarkup;
-      reportContainer.onclick = () => openLightbox(`${targetReport.date} — ${targetReport.title}`, buildReportMarkup(targetReport, true));
+      reportContainer.onclick = () => openLightbox(`${targetReport.date} — ${targetReport.title || "評估報告"}`, buildReportMarkup(targetReport, true));
     };
 
     if (reportDateSelect) {
       if (!reports.length) {
-        reportDateSelect.innerHTML = `<option value="">尚無評估紀錄</option>`;
+        reportDateSelect.innerHTML = `<option value="">尚無評估報告</option>`;
         reportDateSelect.onchange = null;
       } else {
         reportDateSelect.innerHTML = reports
-          .map((rep, idx) => `<option value="${idx}">${rep.date} — ${rep.title}</option>`)
+          .map((rep, idx) => `<option value="${idx}">${rep.date} — ${rep.title || "動作評估報告"}</option>`)
           .join("");
         reportDateSelect.onchange = (e) => renderSelectedReport(Number(e.target.value));
       }
     }
     renderSelectedReport(0);
 
-    // 體態紀錄三面照（僅顯示實際有上傳體態照的日期，不顯示火柴人示意圖）
-    const photoRecords = reports
+    // 2. 體態紀錄三面照：僅納入實際有上傳體態照的日期（與評估報告獨立，且不顯示火柴人示意圖）
+    const photoRecords = allRecords
       .filter(rep => Boolean(rep.sidePhotoUrl || rep.frontPhotoUrl || rep.backPhotoUrl))
       .map(rep => ({
         date: rep.date,
@@ -3508,11 +3535,32 @@
     }
 
     const threeViewContainer = document.getElementById("threeViewListContainer");
+    const threeViewDateSelect = document.getElementById("threeViewDateSelect");
+    const threeViewDateWrap = document.getElementById("threeViewDateSelectWrap");
     const compareToggleBtn = document.getElementById("toggleThreeViewCompareBtn");
     let isCompareMode = false;
+    let selectedPhotoFilter = "0"; // 預設顯示最新一天的體態紀錄，亦可選其他日期或全部
     let compareAngleKey = "side";
     let compareLeftIdx = photoRecords.length > 1 ? 1 : 0;
     let compareRightIdx = 0;
+
+    if (threeViewDateSelect) {
+      if (!photoRecords.length) {
+        threeViewDateSelect.innerHTML = `<option value="">尚無紀錄</option>`;
+        threeViewDateSelect.onchange = null;
+      } else {
+        const dateOpts = photoRecords
+          .map((rec, idx) => `<option value="${idx}">${rec.date}</option>`)
+          .join("");
+        const allOpt = photoRecords.length > 1 ? `<option value="all">全部日期（${photoRecords.length}）</option>` : "";
+        threeViewDateSelect.innerHTML = dateOpts + allOpt;
+        threeViewDateSelect.value = "0";
+        threeViewDateSelect.onchange = (e) => {
+          selectedPhotoFilter = e.target.value;
+          renderThreeViewSection();
+        };
+      }
+    }
 
     const renderThreeViewSection = () => {
       if (!threeViewContainer) return;
@@ -3520,11 +3568,12 @@
       if (compareToggleBtn) {
         compareToggleBtn.classList.toggle("active", isCompareMode);
         compareToggleBtn.setAttribute("aria-pressed", isCompareMode ? "true" : "false");
-        compareToggleBtn.textContent = isCompareMode ? "返回列表" : "前後對比";
+        compareToggleBtn.textContent = isCompareMode ? "返回單日" : "前後對比";
+        compareToggleBtn.style.display = photoRecords.length >= 2 ? "inline-flex" : "none";
       }
 
-      if (compareToggleBtn) {
-        compareToggleBtn.style.display = photoRecords.length >= 2 ? "inline-flex" : "none";
+      if (threeViewDateWrap) {
+        threeViewDateWrap.style.display = (!isCompareMode && photoRecords.length > 0) ? "inline-flex" : "none";
       }
 
       if (!photoRecords.length) {
@@ -3533,14 +3582,18 @@
       }
 
       if (!isCompareMode) {
-        threeViewContainer.innerHTML = photoRecords.map((rec, recIdx) => `
-          <div class="three-view-card" data-rec-idx="${recIdx}">
+        const recordsToRender = selectedPhotoFilter === "all"
+          ? photoRecords.map((rec, idx) => ({ rec, origIdx: idx }))
+          : [{ rec: photoRecords[Number(selectedPhotoFilter)] || photoRecords[0], origIdx: Number(selectedPhotoFilter) || 0 }];
+
+        threeViewContainer.innerHTML = recordsToRender.map(({ rec, origIdx }) => `
+          <div class="three-view-card" data-rec-idx="${origIdx}">
             <div class="three-view-label">
               <span>${rec.date}</span>
             </div>
             <div class="three-view-grid">
               ${rec.angles.map((a, angleIdx) => `
-                <div class="three-view-item" data-rec-idx="${recIdx}" data-angle-idx="${angleIdx}">
+                <div class="three-view-item" data-rec-idx="${origIdx}" data-angle-idx="${angleIdx}">
                   ${renderAngleMedia(a, true)}
                 </div>
               `).join("")}
@@ -3608,10 +3661,12 @@
               </div>
             </div>
           </div>
-          <div class="compare-note-box">
-            <div class="compare-note-item"><span class="compare-note-date">${leftRec.date}：</span>${leftAng.note}</div>
-            <div class="compare-note-item"><span class="compare-note-date">${rightRec.date}：</span>${rightAng.note}</div>
-          </div>
+          ${(leftAng.note || rightAng.note) ? `
+            <div class="compare-note-box">
+              ${leftAng.note ? `<div class="compare-note-item"><span class="compare-note-date">${leftRec.date}：</span>${leftAng.note}</div>` : ""}
+              ${rightAng.note ? `<div class="compare-note-item"><span class="compare-note-date">${rightRec.date}：</span>${rightAng.note}</div>` : ""}
+            </div>
+          ` : ""}
         </div>
       `;
 
@@ -3637,9 +3692,10 @@
           const isLeft = box.dataset.compareSide === "left";
           const targetRec = isLeft ? leftRec : rightRec;
           const targetAng = isLeft ? leftAng : rightAng;
+          if (!targetAng.url && !targetAng.note) return;
           openLightbox(
             `${targetRec.date}｜${targetAng.angle}體態觀察`,
-            renderAngleMedia(targetAng, false) + `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${targetAng.note}</p>`
+            renderAngleMedia(targetAng, false) + (targetAng.note ? `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${targetAng.note}</p>` : "")
           );
         });
       });
