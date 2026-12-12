@@ -3918,9 +3918,9 @@
       delete collapsedInbodyIds[recordId];
       saveState();
       renderStudentsTab();
-      showToast("已刪除 InBody 紀錄");
+      showToast("正在同步刪除 InBody 紀錄...");
 
-      await postToGAS({
+      const res = await postToGAS({
         action: "delete_inbody",
         record: {
           date: rec.date,
@@ -3930,6 +3930,13 @@
           pbf: rec.pbf
         }
       });
+
+      if (res && res.ok) {
+        await syncAllFromCloud(false);
+        showToast("已從資料庫刪除 InBody 紀錄");
+      } else {
+        showToast("雲端刪除失敗，請重新整理或檢查 GAS 部署");
+      }
     }
 
     async function deleteAssessmentRecord(assessId) {
@@ -3942,9 +3949,9 @@
       delete collapsedAssessmentIds[assessId];
       saveState();
       renderStudentsTab();
-      showToast("已刪除評估紀錄");
+      showToast("正在同步刪除評估紀錄...");
 
-      await postToGAS({
+      const res = await postToGAS({
         action: "delete_assessment",
         assessment: {
           date: target.date,
@@ -3952,6 +3959,13 @@
           studentName: target.studentName
         }
       });
+
+      if (res && res.ok) {
+        await syncAllFromCloud(false);
+        showToast("已從資料庫刪除評估紀錄");
+      } else {
+        showToast("雲端刪除失敗，請重新整理或檢查 GAS 部署");
+      }
     }
 
     function toggleAssessmentItemExpand(assessId) {
