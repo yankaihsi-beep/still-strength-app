@@ -1315,6 +1315,36 @@
       animation: fadeIn 0.2s ease;
     }
 
+    /* 歷次評估與 InBody 收合/切換列 */
+    .history-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-record-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .history-collapsible-body.collapsed {
+      display: none;
+    }
+
     .empty-state {
       text-align: center;
       padding: 28px 16px;
@@ -1855,6 +1885,14 @@
     let draftPosturePhotos = { side: "", front: "", back: "" };
     let draftInbodyImage = "";
     let editingExerciseId = null;
+    let editingAssessmentId = null;
+    let editingInbodyRecordId = null;
+    let selectedAssessmentIndex = 0;
+    let showAllAssessmentsMode = false;
+    let collapsedAssessmentIds = {};
+    let selectedInbodyRecordIndex = 0;
+    let showAllInbodyMode = false;
+    let collapsedInbodyIds = {};
 
     /* =========================================================================
        二、狀態存取、雲端同步與 Google 表單連動
@@ -3580,6 +3618,8 @@
       appState.selectedStudentId = studentId;
       compareAssessmentMode = false;
       expandedHistoryWorkouts = false;
+      selectedAssessmentIndex = 0;
+      selectedInbodyRecordIndex = 0;
       renderStudentsTab();
     }
 
@@ -3720,38 +3760,7 @@
               <button type="button" class="btn btn-secondary btn-sm" onclick="openAddInbodyModal()">+ 新增 InBody 圖檔</button>
             </div>
 
-            ${latestReportImage
-              ? `<div class="inbody-report-box">
-                  <img src="${latestReportImage.reportImageUrl}" alt="InBody 報告圖檔" />
-                  <div style="padding:6px 10px; font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between;">
-                    <span>最新上傳 InBody 報告</span>
-                    <span class="num">${latestReportImage.date}</span>
-                  </div>
-                </div>`
-              : ""}
-
-            <div class="kpi-grid-3">
-              <div class="kpi-box">
-                <div class="kpi-label">最新體重</div>
-                <div class="kpi-val num">${latestIb && latestIb.weight ? latestIb.weight + " kg" : "--"}</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">骨骼肌量</div>
-                <div class="kpi-val num">${latestIb && latestIb.smm ? latestIb.smm + " kg" : "--"}</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">體脂率</div>
-                <div class="kpi-val num">${latestIb && latestIb.pbf ? latestIb.pbf + " %" : "--"}</div>
-              </div>
-            </div>
-
-            ${renderDualTrackWeightChart(ibRecords)}
-
-            ${latestIb && latestIb.coachSummary
-              ? `<div class="sub-card" style="font-size:12.5px; color:var(--text-secondary);">
-                  <strong>教練判讀摘要（${latestIb.date}）：</strong>${escapeHtml(latestIb.coachSummary)}
-                </div>`
-              : ""}
+            ${renderInbodyHistorySection(ibRecords, officialIb, latestIb, latestReportImage)}
           </div>
 
           <!-- 動作評估與三面體態照 -->
@@ -3870,15 +3879,166 @@
       renderStudentsTab();
     }
 
-    function renderAssessmentsSection(list) {
-      if (!list || list.length === 0) {
-        return `<div class="empty-state">尚無動作評估紀錄，點擊右上角「+ 新增評估」建立基準或貼上報告長圖</div>`;
+    function toggleAssessmentCollapse(assessId) {
+      collapsedAssessmentIds[assessId] = !collapsedAssessmentIds[assessId];
+      renderStudentsTab();
+    }
+
+    function setAllAssessmentsExpanded(expand) {
+      const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
+      const list = stu ? appState.assessments.filter(a => a.studentName === stu.name) : [];
+      list.forEach(a => {
+        collapsedAssessmentIds[a.assessId] = !expand;
+      });
+      renderStudentsTab();
+    }
+
+    function toggleInbodyCollapse(recordId) {
+      collapsedInbodyIds[recordId] = !collapsedInbodyIds[recordId];
+      renderStudentsTab();
+    }
+
+    function setAllInbodyExpanded(expand) {
+      const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
+      if (!stu) return;
+      const officialIb = appState.inbodyRecords.filter(r => r.studentName === stu.name && r.weightSource === "inbody");
+      officialIb.forEach(r => {
+        collapsedInbodyIds[r.recordId] = !expand;
+      });
+      renderStudentsTab();
+    }
+
+    function toggleAssessmentItemExpand(assessId) {
+      if (collapsedAssessmentIds[assessId] === undefined) {
+        collapsedAssessmentIds[assessId] = false; // 預設收合，點第一次展開
+      } else {
+        collapsedAssessmentIds[assessId] = !collapsedAssessmentIds[assessId]; // 點第二次收合
+      }
+      renderStudentsTab();
+    }
+
+    function toggleInbodyItemExpand(recordId) {
+      if (collapsedInbodyIds[recordId] === undefined) {
+        collapsedInbodyIds[recordId] = false; // 預設收合，點第一次展開
+      } else {
+        collapsedInbodyIds[recordId] = !collapsedInbodyIds[recordId]; // 點第二次收合
+      }
+      renderStudentsTab();
+    }
+
+    function renderInbodyHistorySection(ibRecords, officialIb, latestIb, latestReportImage) {
+      const ascOfficial = [...(officialIb || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const orderMap = {};
+      ascOfficial.forEach((rec, i) => {
+        orderMap[rec.recordId] = i + 1;
+      });
+
+      const descOfficial = [...ascOfficial].reverse();
+      if (selectedInbodyRecordIndex >= descOfficial.length) {
+        selectedInbodyRecordIndex = 0;
       }
 
-      if (compareAssessmentMode && list.length >= 2) {
-        const latest = list[0];
-        const baseline = list[list.length - 1];
-        return `
+      const selectorHtml = descOfficial.length > 0 ? `
+        <div class="history-switcher-bar">
+          <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:160px;">
+            <select class="form-select" style="padding:6px 10px; font-size:12px;" onchange="selectedInbodyRecordIndex = Number(this.value); collapsedInbodyIds[descOfficial[Number(this.value)]?.recordId] = false; renderStudentsTab();">
+              ${descOfficial.map((rec, idx) => `
+                <option value="${idx}" ${idx === selectedInbodyRecordIndex ? "selected" : ""}>
+                  ${rec.date}｜第 ${orderMap[rec.recordId] || (descOfficial.length - idx)} 次紀錄
+                </option>
+              `).join("")}
+            </select>
+          </div>
+        </div>
+      ` : "";
+
+      const listRowsHtml = descOfficial.length > 0 ? `
+        <div style="margin-top:6px;">
+          ${descOfficial.map((rec, idx) => {
+            const ord = orderMap[rec.recordId] || (descOfficial.length - idx);
+            const isExpanded = collapsedInbodyIds[rec.recordId] === false;
+            return `
+              <div class="sub-card" style="margin-bottom:8px; padding:11px 13px;">
+                <div class="history-record-header" style="margin-bottom:${isExpanded ? "8px" : "0"}; cursor:pointer;" onclick="selectedInbodyRecordIndex = ${idx}; toggleInbodyItemExpand('${rec.recordId}');">
+                  <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${rec.date}｜第 ${ord} 次紀錄</strong>
+                  <div class="history-record-actions" onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openEditInbodyModal('${rec.recordId}')">編輯</button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="selectedInbodyRecordIndex = ${idx}; toggleInbodyItemExpand('${rec.recordId}');">${isExpanded ? "收合" : "展開"}</button>
+                  </div>
+                </div>
+                <div class="history-collapsible-body ${isExpanded ? "" : "collapsed"}">
+                  ${rec.reportImageUrl ? `
+                    <div class="inbody-report-box" style="margin-bottom:8px;">
+                      <img src="${rec.reportImageUrl}" alt="InBody 報告圖檔" />
+                    </div>
+                  ` : ""}
+                  <div class="kpi-grid-3" style="margin-bottom:8px;">
+                    <div class="kpi-box">
+                      <div class="kpi-label">體重</div>
+                      <div class="kpi-val num">${rec.weight !== null && rec.weight !== undefined ? rec.weight + " kg" : "--"}</div>
+                    </div>
+                    <div class="kpi-box">
+                      <div class="kpi-label">骨骼肌量</div>
+                      <div class="kpi-val num">${rec.smm !== null && rec.smm !== undefined ? rec.smm + " kg" : "--"}</div>
+                    </div>
+                    <div class="kpi-box">
+                      <div class="kpi-label">體脂率</div>
+                      <div class="kpi-val num">${rec.pbf !== null && rec.pbf !== undefined ? rec.pbf + " %" : "--"}</div>
+                    </div>
+                  </div>
+                  ${rec.coachSummary ? `
+                    <div style="font-size:12.5px; color:var(--text-secondary);">
+                      <strong>教練判讀摘要：</strong>${escapeHtml(rec.coachSummary)}
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : "";
+
+      return `
+        ${selectorHtml}
+        ${renderDualTrackWeightChart(ibRecords)}
+        ${listRowsHtml}
+      `;
+    }
+
+    function renderAssessmentsSection(list) {
+      if (!list || list.length === 0) {
+        return `<div class="empty-state">目前尚無評估紀錄</div>`;
+      }
+
+      const ascList = [...list].sort((a, b) => a.date.localeCompare(b.date));
+      const orderMap = {};
+      ascList.forEach((a, i) => {
+        orderMap[a.assessId] = i + 1;
+      });
+      const orderedList = [...ascList].reverse();
+
+      if (selectedAssessmentIndex >= orderedList.length) {
+        selectedAssessmentIndex = 0;
+      }
+
+      const switcherHtml = `
+        <div class="history-switcher-bar">
+          <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:160px;">
+            <select class="form-select" style="padding:6px 10px; font-size:12px;" onchange="selectedAssessmentIndex = Number(this.value); collapsedAssessmentIds[orderedList[Number(this.value)]?.assessId] = false; renderStudentsTab();">
+              ${orderedList.map((a, idx) => `
+                <option value="${idx}" ${idx === selectedAssessmentIndex ? "selected" : ""}>
+                  ${a.date}｜第 ${orderMap[a.assessId] || (orderedList.length - idx)} 次紀錄
+                </option>
+              `).join("")}
+            </select>
+          </div>
+        </div>
+      `;
+
+      if (compareAssessmentMode && orderedList.length >= 2) {
+        const latest = orderedList[0];
+        const baseline = orderedList[orderedList.length - 1];
+        return switcherHtml + `
           <div class="sub-card" style="margin-bottom:8px;">
             <div style="font-size:12px; font-weight:700; color:var(--accent-brown); margin-bottom:8px;">
               前後期體態對比（${baseline.date} 基準 vs. ${latest.date} 最新）
@@ -3894,16 +4054,16 @@
                     <div>
                       <div class="posture-slot" style="cursor:default;">
                         <span class="posture-angle-tag">${baseline.date}</span>
-                        ${baseline[urlKey] ? `<img src="${baseline[urlKey]}" alt="${label}基準" />` : `<span class="posture-placeholder-text">未上傳照片</span>`}
+                        ${baseline[urlKey] ? `<img src="${baseline[urlKey]}" alt="${label}基準" />` : `<span class="posture-placeholder-text">無照片</span>`}
                       </div>
-                      <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(baseline[noteKey] || "無筆記")}</div>
+                      <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(baseline[noteKey] || "")}</div>
                     </div>
                     <div>
                       <div class="posture-slot" style="cursor:default;">
                         <span class="posture-angle-tag">${latest.date}</span>
-                        ${latest[urlKey] ? `<img src="${latest[urlKey]}" alt="${label}最新" />` : `<span class="posture-placeholder-text">未上傳照片</span>`}
+                        ${latest[urlKey] ? `<img src="${latest[urlKey]}" alt="${label}最新" />` : `<span class="posture-placeholder-text">無照片</span>`}
                       </div>
-                      <div style="font-size:11px; color:var(--accent-brown); font-weight:600; margin-top:4px;">${escapeHtml(latest[noteKey] || "無筆記")}</div>
+                      <div style="font-size:11px; color:var(--accent-brown); font-weight:600; margin-top:4px;">${escapeHtml(latest[noteKey] || "")}</div>
                     </div>
                   </div>
                 </div>
@@ -3913,51 +4073,63 @@
         `;
       }
 
-      return list.map(a => `
-        <div class="sub-card" style="margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:14px;">${escapeHtml(a.title)}</strong>
-            <span class="badge badge-neutral num">${a.date}</span>
+      const listRowsHtml = orderedList.map((a, idx) => {
+        const ord = orderMap[a.assessId] || (orderedList.length - idx);
+        const isExpanded = collapsedAssessmentIds[a.assessId] === false;
+        const hasPhotos = Boolean(a.sidePhotoUrl || a.frontPhotoUrl || a.backPhotoUrl);
+        return `
+          <div class="sub-card" style="margin-bottom:8px; padding:11px 13px;">
+            <div class="history-record-header" style="margin-bottom:${isExpanded ? "8px" : "0"}; cursor:pointer;" onclick="selectedAssessmentIndex = ${idx}; toggleAssessmentItemExpand('${a.assessId}');">
+              <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${a.date}｜第 ${ord} 次紀錄</strong>
+              <div class="history-record-actions" onclick="event.stopPropagation();">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openEditAssessmentModal('${a.assessId}')">編輯</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="selectedAssessmentIndex = ${idx}; toggleAssessmentItemExpand('${a.assessId}');">${isExpanded ? "收合" : "展開"}</button>
+              </div>
+            </div>
+
+            <div class="history-collapsible-body ${isExpanded ? "" : "collapsed"}">
+              ${a.title ? `<div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">標題：${escapeHtml(a.title)}</div>` : ""}
+              ${a.reportImageUrl ? `
+                <div class="inbody-report-box" style="margin-bottom:8px;">
+                  <img src="${a.reportImageUrl}" alt="評估報告長圖" />
+                </div>
+              ` : ""}
+
+              ${a.breathingNote ? `<div style="font-size:12.5px; margin-bottom:6px;">
+                <strong>1. 呼吸與胸廓對位：</strong><span style="color:var(--text-secondary);">${escapeHtml(a.breathingNote)}</span>
+              </div>` : ""}
+              ${a.pelvisNote ? `<div style="font-size:12.5px; margin-bottom:6px;">
+                <strong>2. 骨盆與下肢動力鏈：</strong><span style="color:var(--text-secondary);">${escapeHtml(a.pelvisNote)}</span>
+              </div>` : ""}
+              ${a.nextPlanNote ? `<div style="font-size:12.5px; margin-bottom:8px;">
+                <strong>3. 下階段訓練處方方向：</strong><span style="color:var(--accent-brown); font-weight:500;">${escapeHtml(a.nextPlanNote)}</span>
+              </div>` : ""}
+
+              ${hasPhotos ? `
+                <div class="posture-grid">
+                  ${["side", "front", "back"].map(angle => {
+                    const label = angle === "side" ? "側面" : (angle === "front" ? "正面" : "背面");
+                    const photo = a[angle + "PhotoUrl"];
+                    const note = a[angle + "Note"];
+                    if (!photo && !note) return "";
+                    return `
+                      <div>
+                        <div class="posture-slot" style="cursor:default;">
+                          <span class="posture-angle-tag">${label}</span>
+                          ${photo ? `<img src="${photo}" alt="${label}體態照" />` : ""}
+                        </div>
+                        ${note ? `<div style="font-size:10.5px; color:var(--text-secondary); margin-top:4px; line-height:1.35;">${escapeHtml(note)}</div>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : ""}
+            </div>
           </div>
+        `;
+      }).join("");
 
-          ${a.reportImageUrl ? `
-            <div class="inbody-report-box" style="margin-bottom:8px;">
-              <img src="${a.reportImageUrl}" alt="評估報告長圖" />
-            </div>
-          ` : ""}
-
-          ${a.breathingNote ? `<div style="font-size:12.5px; margin-bottom:6px;">
-            <strong>1. 呼吸與胸廓對位：</strong><span style="color:var(--text-secondary);">${escapeHtml(a.breathingNote)}</span>
-          </div>` : ""}
-          ${a.pelvisNote ? `<div style="font-size:12.5px; margin-bottom:6px;">
-            <strong>2. 骨盆與下肢動力鏈：</strong><span style="color:var(--text-secondary);">${escapeHtml(a.pelvisNote)}</span>
-          </div>` : ""}
-          ${a.nextPlanNote ? `<div style="font-size:12.5px; margin-bottom:8px;">
-            <strong>3. 下階段訓練處方方向：</strong><span style="color:var(--accent-brown); font-weight:500;">${escapeHtml(a.nextPlanNote)}</span>
-          </div>` : ""}
-
-          ${(a.sidePhotoUrl || a.frontPhotoUrl || a.backPhotoUrl) ? `
-            <div class="posture-grid">
-              ${["side", "front", "back"].map(angle => {
-                const label = angle === "side" ? "側面" : (angle === "front" ? "正面" : "背面");
-                const photo = a[angle + "PhotoUrl"];
-                const note = a[angle + "Note"];
-                return `
-                  <div>
-                    <div class="posture-slot" style="cursor:default;">
-                      <span class="posture-angle-tag">${label}</span>
-                      ${photo
-                        ? `<img src="${photo}" alt="${label}體態照" />`
-                        : `<span class="posture-placeholder-text">${label} 3:4<br/>尚未上傳</span>`}
-                    </div>
-                    <div style="font-size:10.5px; color:var(--text-secondary); margin-top:4px; line-height:1.35;">${escapeHtml(note || "")}</div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          ` : ""}
-        </div>
-      `).join("");
+      return switcherHtml + listRowsHtml;
     }
 
     function setupAssessReportPasteHandler() {
@@ -3997,12 +4169,26 @@
       reader.readAsDataURL(file);
     }
 
+    function setPostureSlotPreview(capAngle, label, photoSrc) {
+      const slot = document.getElementById("slotPreview" + capAngle);
+      if (!slot) return;
+      const input = slot.querySelector("input");
+      if (photoSrc) {
+        slot.innerHTML = `<span class="posture-angle-tag">${label}</span><img src="${photoSrc}" alt="${label}" />`;
+      } else {
+        slot.innerHTML = `<span class="posture-angle-tag">${label}</span><span class="posture-placeholder-text">+ ${label}照</span>`;
+      }
+      if (input) slot.appendChild(input);
+    }
+
     function openAddAssessmentModal() {
       const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
       if (!stu) return;
+      editingAssessmentId = null;
       draftAssessReportImage = "";
       draftPosturePhotos = { side: "", front: "", back: "" };
       document.getElementById("assessModalTitle").textContent = `新增動作評估｜${stu.name}`;
+      document.getElementById("btnSaveAssessment").textContent = "儲存評估紀錄並上傳雲端";
       document.getElementById("assessDateInput").value = appState.selectedDate;
       document.getElementById("assessTitleInput").value = "";
       document.getElementById("assessBreathingInput").value = "";
@@ -4015,13 +4201,49 @@
       const repImg = document.getElementById("assessReportPreviewImg");
       if (repImg) { repImg.src = ""; repImg.style.display = "none"; }
 
-      ["Side", "Front", "Back"].forEach(ang => {
-        const label = ang === "Side" ? "側面" : (ang === "Front" ? "正面" : "背面");
-        const slot = document.getElementById("slotPreview" + ang);
-        const input = slot.querySelector("input");
-        slot.innerHTML = `<span class="posture-angle-tag">${label}</span><span class="posture-placeholder-text">+ ${label}照</span>`;
-        slot.appendChild(input);
-      });
+      setPostureSlotPreview("Side", "側面", "");
+      setPostureSlotPreview("Front", "正面", "");
+      setPostureSlotPreview("Back", "背面", "");
+
+      openModal("modalAddAssessment");
+    }
+
+    function openEditAssessmentModal(assessId) {
+      const target = appState.assessments.find(a => a.assessId === assessId);
+      if (!target) return;
+      editingAssessmentId = assessId;
+      draftAssessReportImage = target.reportImageUrl || "";
+      draftPosturePhotos = {
+        side: target.sidePhotoUrl || "",
+        front: target.frontPhotoUrl || "",
+        back: target.backPhotoUrl || ""
+      };
+
+      document.getElementById("assessModalTitle").textContent = `編輯動作評估｜${target.studentName}`;
+      document.getElementById("btnSaveAssessment").textContent = "儲存修改並同步雲端";
+      document.getElementById("assessDateInput").value = target.date || appState.selectedDate;
+      document.getElementById("assessTitleInput").value = target.title || "";
+      document.getElementById("assessBreathingInput").value = target.breathingNote || "";
+      document.getElementById("assessPelvisInput").value = target.pelvisNote || "";
+      document.getElementById("assessNextPlanInput").value = target.nextPlanNote || "";
+      document.getElementById("assessSideNote").value = target.sideNote || "";
+      document.getElementById("assessFrontNote").value = target.frontNote || "";
+      document.getElementById("assessBackNote").value = target.backNote || "";
+
+      const repImg = document.getElementById("assessReportPreviewImg");
+      if (repImg) {
+        if (draftAssessReportImage) {
+          repImg.src = draftAssessReportImage;
+          repImg.style.display = "block";
+        } else {
+          repImg.src = "";
+          repImg.style.display = "none";
+        }
+      }
+
+      setPostureSlotPreview("Side", "側面", draftPosturePhotos.side);
+      setPostureSlotPreview("Front", "正面", draftPosturePhotos.front);
+      setPostureSlotPreview("Back", "背面", draftPosturePhotos.back);
 
       openModal("modalAddAssessment");
     }
@@ -4087,45 +4309,83 @@
       btn.disabled = false;
       btn.textContent = "儲存評估紀錄並上傳雲端";
 
-      appState.assessments.unshift({
-        assessId: "AS-" + Date.now(),
+      const finalReportUrl = res.reportImageUrl || draftAssessReportImage;
+      const updatedRecord = {
+        assessId: editingAssessmentId || ("AS-" + Date.now()),
         studentName: stu.name,
         date: dateVal,
         title: titleVal,
         breathingNote,
         pelvisNote,
         nextPlanNote,
-        reportImageUrl: res.reportImageUrl || draftAssessReportImage,
+        reportImageUrl: finalReportUrl,
         sidePhotoUrl: draftPosturePhotos.side,
         sideNote: sideNoteVal,
         frontPhotoUrl: draftPosturePhotos.front,
         frontNote: frontNoteVal,
         backPhotoUrl: draftPosturePhotos.back,
         backNote: backNoteVal
-      });
+      };
+
+      if (editingAssessmentId) {
+        const idx = appState.assessments.findIndex(a => a.assessId === editingAssessmentId);
+        if (idx >= 0) appState.assessments[idx] = updatedRecord;
+        else appState.assessments.unshift(updatedRecord);
+      } else {
+        appState.assessments.unshift(updatedRecord);
+      }
+      editingAssessmentId = null;
 
       saveState();
       closeModal("modalAddAssessment");
       renderStudentsTab();
-      showToast(res.ok ? "評估報告與圖檔已上傳並同步至學員端" : "已暫存本機（雲端上傳稍後重試）");
+      showToast(res.ok ? "評估報告與圖檔已更新並同步至學員端" : "已暫存本機（雲端上傳稍後重試）");
+    }
+
+    function setInbodySlotPreview(imgSrc) {
+      const slot = document.getElementById("inbodyImagePreviewSlot");
+      if (!slot) return;
+      const input = slot.querySelector("input");
+      if (imgSrc) {
+        slot.innerHTML = `<span class="posture-angle-tag">已載入圖檔</span><img src="${imgSrc}" alt="InBody 報告預覽" style="object-fit:contain;" />`;
+      } else {
+        slot.innerHTML = `<span class="posture-angle-tag">InBody 報告</span><span class="posture-placeholder-text">+ 點擊選擇或拍攝 InBody 報告圖檔</span>`;
+      }
+      if (input) slot.appendChild(input);
     }
 
     function openAddInbodyModal() {
       const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
       if (!stu) return;
+      editingInbodyRecordId = null;
       draftInbodyImage = "";
       document.getElementById("inbodyModalTitle").textContent = `新增 InBody 圖檔｜${stu.name}`;
+      document.getElementById("btnSaveInbody").textContent = "儲存 InBody 圖檔與紀錄";
       document.getElementById("inbodyDateInput").value = appState.selectedDate;
       document.getElementById("inbodyWeightInput").value = "";
       document.getElementById("inbodySmmInput").value = "";
       document.getElementById("inbodyPbfInput").value = "";
       document.getElementById("inbodySummaryInput").value = "";
 
-      const slot = document.getElementById("inbodyImagePreviewSlot");
-      const input = slot.querySelector("input");
-      slot.innerHTML = `<span class="posture-angle-tag">InBody 報告</span><span class="posture-placeholder-text">+ 點擊選擇或拍攝 InBody 報告圖檔</span>`;
-      slot.appendChild(input);
+      setInbodySlotPreview("");
+      openModal("modalAddInbody");
+    }
 
+    function openEditInbodyModal(recordId) {
+      const rec = appState.inbodyRecords.find(r => r.recordId === recordId);
+      if (!rec) return;
+      editingInbodyRecordId = recordId;
+      draftInbodyImage = rec.reportImageUrl || "";
+
+      document.getElementById("inbodyModalTitle").textContent = `編輯 InBody 紀錄｜${rec.studentName}`;
+      document.getElementById("btnSaveInbody").textContent = "儲存修改並同步雲端";
+      document.getElementById("inbodyDateInput").value = rec.date || appState.selectedDate;
+      document.getElementById("inbodyWeightInput").value = rec.weight !== null && rec.weight !== undefined ? rec.weight : "";
+      document.getElementById("inbodySmmInput").value = rec.smm !== null && rec.smm !== undefined ? rec.smm : "";
+      document.getElementById("inbodyPbfInput").value = rec.pbf !== null && rec.pbf !== undefined ? rec.pbf : "";
+      document.getElementById("inbodySummaryInput").value = rec.coachSummary || "";
+
+      setInbodySlotPreview(draftInbodyImage);
       openModal("modalAddInbody");
     }
 
@@ -4178,8 +4438,9 @@
       btn.disabled = false;
       btn.textContent = "儲存 InBody 圖檔與紀錄";
 
-      appState.inbodyRecords.push({
-        recordId: "IB-" + Date.now(),
+      const finalImgUrl = res.reportImageUrl || draftInbodyImage;
+      const updatedIb = {
+        recordId: editingInbodyRecordId || ("IB-" + Date.now()),
         studentName: stu.name,
         date: dateVal,
         weight: isNaN(weight) ? null : weight,
@@ -4187,13 +4448,22 @@
         pbf: isNaN(pbf) ? null : pbf,
         weightSource: "inbody",
         coachSummary: summary,
-        reportImageUrl: res.reportImageUrl || draftInbodyImage
-      });
+        reportImageUrl: finalImgUrl
+      };
+
+      if (editingInbodyRecordId) {
+        const idx = appState.inbodyRecords.findIndex(r => r.recordId === editingInbodyRecordId);
+        if (idx >= 0) appState.inbodyRecords[idx] = updatedIb;
+        else appState.inbodyRecords.push(updatedIb);
+      } else {
+        appState.inbodyRecords.push(updatedIb);
+      }
+      editingInbodyRecordId = null;
 
       saveState();
       closeModal("modalAddInbody");
       renderStudentsTab();
-      showToast(res.ok ? "InBody 圖檔與紀錄已儲存至雲端" : "已暫存本機（雲端上傳稍後重試）");
+      showToast(res.ok ? "InBody 圖檔與紀錄已更新並同步至雲端" : "已暫存本機（雲端上傳稍後重試）");
     }
 
     /* =========================================================================
