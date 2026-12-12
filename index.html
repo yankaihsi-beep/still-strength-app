@@ -3429,16 +3429,7 @@
 
   function renderAssessmentReport() {
     const student = STUDENTS_DB[currentStudentKey];
-    const reports = ASSESSMENT_REPORTS.length ? ASSESSMENT_REPORTS : [
-      {
-        date: "尚未建立",
-        title: "等待教練上傳評估報告",
-        breathingNote: "",
-        pelvisNote: "",
-        nextPlanNote: "",
-        reportImageUrl: ""
-      }
-    ];
+    const reports = ASSESSMENT_REPORTS.length ? ASSESSMENT_REPORTS : [];
 
     const buildReportMarkup = (rep, forLightbox = false) => {
       if (rep.reportImageUrl) {
@@ -3471,50 +3462,49 @@
     const reportContainer = document.getElementById("reportImageContainer");
 
     const renderSelectedReport = (idx) => {
+      if (!reportContainer) return;
+      if (!reports.length) {
+        reportContainer.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13.5px;">目前尚無評估報告</div>`;
+        reportContainer.onclick = null;
+        return;
+      }
       const targetReport = reports[idx] || reports[0];
-      if (!targetReport || !reportContainer) return;
+      if (!targetReport) return;
       const htmlMarkup = buildReportMarkup(targetReport, false);
       reportContainer.innerHTML = htmlMarkup;
       reportContainer.onclick = () => openLightbox(`${targetReport.date} — ${targetReport.title}`, buildReportMarkup(targetReport, true));
     };
 
     if (reportDateSelect) {
-      reportDateSelect.innerHTML = reports
-        .map((rep, idx) => `<option value="${idx}">${rep.date} — ${rep.title}</option>`)
-        .join("");
-      reportDateSelect.onchange = (e) => renderSelectedReport(Number(e.target.value));
+      if (!reports.length) {
+        reportDateSelect.innerHTML = `<option value="">尚無評估紀錄</option>`;
+        reportDateSelect.onchange = null;
+      } else {
+        reportDateSelect.innerHTML = reports
+          .map((rep, idx) => `<option value="${idx}">${rep.date} — ${rep.title}</option>`)
+          .join("");
+        reportDateSelect.onchange = (e) => renderSelectedReport(Number(e.target.value));
+      }
     }
     renderSelectedReport(0);
 
-    // 體態紀錄三面照（優先讀取真實照片連結，無照片時顯示基準示意圖）
-    const photoRecords = reports.map(rep => ({
-      date: rep.date,
-      angles: [
-        { key: "side", angle: "側面", url: rep.sidePhotoUrl || "", note: rep.sideNote || "側面中軸線與脊椎曲線觀察紀錄。" },
-        { key: "front", angle: "正面", url: rep.frontPhotoUrl || "", note: rep.frontNote || "正面雙肩、骨盆與下肢力線對稱觀察。" },
-        { key: "back", angle: "背面", url: rep.backPhotoUrl || "", note: rep.backNote || "背面肩胛貼合度與骨盆水平觀察。" }
-      ]
-    }));
+    // 體態紀錄三面照（僅顯示實際有上傳體態照的日期，不顯示火柴人示意圖）
+    const photoRecords = reports
+      .filter(rep => Boolean(rep.sidePhotoUrl || rep.frontPhotoUrl || rep.backPhotoUrl))
+      .map(rep => ({
+        date: rep.date,
+        angles: [
+          { key: "side", angle: "側面", url: rep.sidePhotoUrl || "", note: rep.sideNote || "" },
+          { key: "front", angle: "正面", url: rep.frontPhotoUrl || "", note: rep.frontNote || "" },
+          { key: "back", angle: "背面", url: rep.backPhotoUrl || "", note: rep.backNote || "" }
+        ]
+      }));
 
     function renderAngleMedia(ang, compact) {
       if (ang.url) {
         return `<img src="${ang.url}" alt="${ang.angle}體態照">`;
       }
-      const w = compact ? 102 : 135;
-      const h = compact ? 136 : 180;
-      const cx = w / 2;
-      const shoulderTilt = ang.key === "front" ? -2.5 : 0;
-      const pelvisShift = ang.key === "side" ? 4.5 : 0;
-      return `
-        <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="display:block; border-radius: 7px; background: #FAF8F5;">
-          <line x1="${cx}" y1="10" x2="${cx}" y2="${h - 10}" stroke="#593C31" stroke-width="1" stroke-dasharray="3 3" />
-          <circle cx="${cx + pelvisShift * 0.5}" cy="28" r="10" fill="none" stroke="#593C31" stroke-width="2" />
-          <line x1="${cx + pelvisShift * 0.5}" y1="38" x2="${cx + pelvisShift}" y2="${h - 50}" stroke="#593C31" stroke-width="2.2" />
-          <line x1="${cx - 17}" y1="${52 + shoulderTilt}" x2="${cx + 17}" y2="${52 - shoulderTilt}" stroke="#593C31" stroke-width="2" />
-          <line x1="${cx + pelvisShift}" y1="${h - 50}" x2="${cx - 11}" y2="${h - 14}" stroke="#593C31" stroke-width="2" />
-          <line x1="${cx + pelvisShift}" y1="${h - 50}" x2="${cx + 11}" y2="${h - 14}" stroke="#593C31" stroke-width="2" />
-        </svg>
-      `;
+      return `<div style="font-size:12px; color:var(--text-muted); text-align:center; line-height:1.4;">${ang.angle}</div>`;
     }
 
     const threeViewContainer = document.getElementById("threeViewListContainer");
@@ -3531,6 +3521,15 @@
         compareToggleBtn.classList.toggle("active", isCompareMode);
         compareToggleBtn.setAttribute("aria-pressed", isCompareMode ? "true" : "false");
         compareToggleBtn.textContent = isCompareMode ? "返回列表" : "前後對比";
+      }
+
+      if (compareToggleBtn) {
+        compareToggleBtn.style.display = photoRecords.length >= 2 ? "inline-flex" : "none";
+      }
+
+      if (!photoRecords.length) {
+        threeViewContainer.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13.5px;">目前尚無體態照片紀錄</div>`;
+        return;
       }
 
       if (!isCompareMode) {
@@ -3554,9 +3553,10 @@
             e.stopPropagation();
             const rec = photoRecords[Number(itemEl.dataset.recIdx)];
             const ang = rec.angles[Number(itemEl.dataset.angleIdx)];
+            if (!ang.url && !ang.note) return;
             openLightbox(
               `${rec.date}｜${ang.angle}體態觀察`,
-              renderAngleMedia(ang, false) + `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${ang.note}</p>`
+              renderAngleMedia(ang, false) + (ang.note ? `<p style="margin-top:12px; font-size:14.5px; color:var(--text-primary); line-height:1.6;">${ang.note}</p>` : "")
             );
           });
         });
@@ -3995,8 +3995,12 @@
         };
       });
 
-    ASSESSMENT_REPORTS = (Array.isArray(data.assessments) ? data.assessments : [])
-      .sort((a, b) => b.date.localeCompare(a.date));
+    const rawAssessments = Array.isArray(data.assessments) ? data.assessments : [];
+    const filteredAssessments = rawAssessments.filter(a => {
+      if (!a || !a.studentName) return true;
+      return String(a.studentName).trim() === String(stu.name || "").trim();
+    });
+    ASSESSMENT_REPORTS = filteredAssessments.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
     const memberSelect = document.getElementById("memberSelect");
     const switcherWrap = document.getElementById("memberSwitcherWrap");

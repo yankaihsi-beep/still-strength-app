@@ -3908,6 +3908,52 @@
       renderStudentsTab();
     }
 
+    async function deleteInbodyRecord(recordId) {
+      const rec = appState.inbodyRecords.find(r => r.recordId === recordId);
+      if (!rec) return;
+      if (!window.confirm(`確定要刪除「${rec.studentName}」於 ${rec.date} 的 InBody 紀錄嗎？`)) return;
+
+      appState.inbodyRecords = appState.inbodyRecords.filter(r => r.recordId !== recordId);
+      selectedInbodyRecordIndex = 0;
+      delete collapsedInbodyIds[recordId];
+      saveState();
+      renderStudentsTab();
+      showToast("已刪除 InBody 紀錄");
+
+      await postToGAS({
+        action: "delete_inbody",
+        record: {
+          date: rec.date,
+          studentName: rec.studentName,
+          weight: rec.weight,
+          smm: rec.smm,
+          pbf: rec.pbf
+        }
+      });
+    }
+
+    async function deleteAssessmentRecord(assessId) {
+      const target = appState.assessments.find(a => a.assessId === assessId);
+      if (!target) return;
+      if (!window.confirm(`確定要刪除「${target.studentName}」於 ${target.date} 的評估紀錄嗎？`)) return;
+
+      appState.assessments = appState.assessments.filter(a => a.assessId !== assessId);
+      selectedAssessmentIndex = 0;
+      delete collapsedAssessmentIds[assessId];
+      saveState();
+      renderStudentsTab();
+      showToast("已刪除評估紀錄");
+
+      await postToGAS({
+        action: "delete_assessment",
+        assessment: {
+          date: target.date,
+          title: target.title,
+          studentName: target.studentName
+        }
+      });
+    }
+
     function toggleAssessmentItemExpand(assessId) {
       if (collapsedAssessmentIds[assessId] === undefined) {
         collapsedAssessmentIds[assessId] = false; // 預設收合，點第一次展開
@@ -3963,6 +4009,7 @@
                   <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${rec.date}｜第 ${ord} 次紀錄</strong>
                   <div class="history-record-actions" onclick="event.stopPropagation();">
                     <button type="button" class="btn btn-secondary btn-sm" onclick="openEditInbodyModal('${rec.recordId}')">編輯</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="deleteInbodyRecord('${rec.recordId}')">刪除</button>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="selectedInbodyRecordIndex = ${idx}; toggleInbodyItemExpand('${rec.recordId}');">${isExpanded ? "收合" : "展開"}</button>
                   </div>
                 </div>
@@ -4083,6 +4130,7 @@
               <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${a.date}｜第 ${ord} 次紀錄</strong>
               <div class="history-record-actions" onclick="event.stopPropagation();">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openEditAssessmentModal('${a.assessId}')">編輯</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="deleteAssessmentRecord('${a.assessId}')">刪除</button>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="selectedAssessmentIndex = ${idx}; toggleAssessmentItemExpand('${a.assessId}');">${isExpanded ? "收合" : "展開"}</button>
               </div>
             </div>
