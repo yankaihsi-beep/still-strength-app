@@ -2888,7 +2888,15 @@
 
     if (nwBadge) nwBadge.textContent = student.nextWeekState || "已排定";
     if (nwTime) nwTime.textContent = student.nextWeekTime || "尚未排定下週時段";
-    if (nwWish) nwWish.textContent = student.nextWeekWishText || "尚未送出下週新增志願";
+    if (nwWish) {
+      if (student.nextWeekWishText) {
+        nwWish.textContent = student.nextWeekWishText;
+        nwWish.classList.remove("hidden");
+      } else {
+        nwWish.textContent = "";
+        nwWish.classList.add("hidden");
+      }
+    }
     if (selfBadge) selfBadge.textContent = student.selfBookingState || "尚未預約";
     if (selfDetail) selfDetail.textContent = student.selfBookingText || "尚未預約自主訓練";
 
@@ -4060,11 +4068,16 @@
         return (a.startTime || "").localeCompare(b.startTime || "");
       });
     const nextUpcoming = upcomingWorkouts[0];
+    const fallbackApptDate = (stu.nextAppointment || "").trim().split(/\s+/)[0].replace(/\//g, "-");
+    const validFallbackAppt = (fallbackApptDate && fallbackApptDate >= todayStr && workouts.length === 0)
+      ? stu.nextAppointment
+      : "";
     const derivedNextSlot = nextUpcoming
       ? `${nextUpcoming.date} ${nextUpcoming.startTime || ""}`.trim()
-      : (stu.nextAppointment || latestCoachBk?.confirmedSlot || "");
+      : validFallbackAppt;
 
     const nextParts = formatNextBookingDateParts(derivedNextSlot);
+    const hasWishList = Boolean(latestCoachBk && Array.isArray(latestCoachBk.wishes) && latestCoachBk.wishes.length > 0 && latestCoachBk.status !== "已排定");
 
     STUDENTS_DB[stu.name] = {
       name: stu.name,
@@ -4075,11 +4088,12 @@
       metricSub: "已與後台系統即時同步",
       nextBookingDate: nextParts.dateText,
       nextBookingTime: nextParts.timeText,
-      nextBookingSub: "私人教練課程",
+      nextBookingSub: nextUpcoming?.type || "私人教練課程",
       activeCoachBookingId: latestCoachBk?.bookingId || "",
+      nextUpcomingWorkout: nextUpcoming || null,
       nextWeekTime: derivedNextSlot ? `${formatShortDateWithWeekday(derivedNextSlot.split(/\s+/)[0])} ${cleanTimeString(derivedNextSlot.split(/\s+/).slice(1).join(" "))}`.trim() : "尚未排定下週時段",
-      nextWeekState: latestCoachBk?.studentConfirm || latestCoachBk?.status || "已排定",
-      nextWeekWishText: latestCoachBk?.wishes?.length ? `志願：${latestCoachBk.wishes.join("、")}` : "尚未送出下週新增志願",
+      nextWeekState: nextUpcoming ? (nextUpcoming.status || "已排定") : (latestCoachBk?.studentConfirm || latestCoachBk?.status || "尚未排定"),
+      nextWeekWishText: hasWishList ? `志願：${latestCoachBk.wishes.join("、")}` : "",
       selfBookingState: latestSelfBk?.status || "尚未預約",
       selfBookingText: latestSelfBk
         ? `${latestSelfBk.date}｜${latestSelfBk.approvedSlot || (latestSelfBk.wishes || []).join(" / ")}`
@@ -4143,6 +4157,7 @@
     const student = STUDENTS_DB[currentStudentKey];
     if (!student) return;
     student.nextWeekState = "已確認準時";
+    if (student.nextUpcomingWorkout) student.nextUpcomingWorkout.status = "已確認準時";
     document.getElementById("adjustReasonBox")?.classList.add("hidden");
     updateDrawerSummary(student);
     showToast("已回覆教練：下週課程會準時出席");
@@ -4151,6 +4166,14 @@
         action: "confirm_slot",
         bookingId: student.activeCoachBookingId,
         studentConfirm: "已確認準時"
+      });
+    } else if (student.nextUpcomingWorkout) {
+      await postToGAS({
+        action: "session_checkin",
+        date: student.nextUpcomingWorkout.date,
+        studentName: student.nextUpcomingWorkout.studentName,
+        startTime: student.nextUpcomingWorkout.startTime,
+        status: "已確認準時"
       });
     }
   });
@@ -4171,6 +4194,7 @@
     if (!student) return;
     student.nextWeekState = "需微調";
     student.nextWeekWishText = `微調原因：${reason}`;
+    if (student.nextUpcomingWorkout) student.nextUpcomingWorkout.status = "需微調";
     document.getElementById("adjustReasonBox")?.classList.add("hidden");
     updateDrawerSummary(student);
     showToast("已送出時段微調申請給教練");
@@ -4181,6 +4205,14 @@
         status: "需微調",
         studentConfirm: "需微調",
         adjustReason: reason
+      });
+    } else if (student.nextUpcomingWorkout) {
+      await postToGAS({
+        action: "session_checkin",
+        date: student.nextUpcomingWorkout.date,
+        studentName: student.nextUpcomingWorkout.studentName,
+        startTime: student.nextUpcomingWorkout.startTime,
+        status: "需微調"
       });
     }
   });
