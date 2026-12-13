@@ -2790,19 +2790,52 @@
     return Number(weight) === 0 ? "徒手" : `${weight}kg`;
   }
 
-  function formatNextBookingDateParts(rawStr) {
-    if (!rawStr) return { dateText: "尚未排定", timeText: "請預約" };
-    const parts = String(rawStr).trim().split(/\s+/);
-    const datePart = parts[0] || rawStr;
-    const timePart = parts[1] || "已排定";
-    const dSplit = datePart.replace(/\//g, "-").split("-");
+  function cleanTimeString(rawVal) {
+    if (!rawVal) return "";
+    const str = String(rawVal).trim();
+    const gmtMatch = str.match(/(?:1899|1900|GMT).*?(\d{2}:\d{2})(?::\d{2})?/);
+    if (gmtMatch) return gmtMatch[1];
+    if (str.includes("GMT") || str.includes("標準時間")) {
+      const anyTime = str.match(/(\d{2}:\d{2})/);
+      if (anyTime) return anyTime[1];
+    }
+    const hmMatch = str.match(/^(\d{1,2}:\d{2})/);
+    if (hmMatch) return hmMatch[1].padStart(5, "0");
+    return str;
+  }
+
+  function formatShortDateWithWeekday(dateStr) {
+    if (!dateStr) return "";
+    const cleanDate = String(dateStr).trim().split(/\s+/)[0].replace(/\//g, "-");
+    const dSplit = cleanDate.split("-");
     if (dSplit.length === 3) {
       const dObj = new Date(`${dSplit[0]}-${dSplit[1]}-${dSplit[2]}T00:00:00`);
       const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
       const wLabel = isNaN(dObj.getTime()) ? "" : ` (${weekNames[dObj.getDay()]})`;
-      return { dateText: `${dSplit[1]}/${dSplit[2]}${wLabel}`, timeText: timePart };
+      return `${dSplit[1]}/${dSplit[2]}${wLabel}`;
     }
-    return { dateText: datePart, timeText: timePart };
+    return cleanDate;
+  }
+
+  function formatSessionDateTimeLabel(schedule) {
+    if (!schedule) return "尚無訓練課表紀錄";
+    const dateLabel = formatShortDateWithWeekday(schedule.date);
+    const startClean = cleanTimeString(schedule.startTime);
+    const endClean = cleanTimeString(schedule.endTime);
+    if (startClean && endClean) return `${dateLabel} ${startClean} - ${endClean}`;
+    if (startClean) return `${dateLabel} ${startClean}`;
+    return dateLabel || "尚無訓練課表紀錄";
+  }
+
+  function formatNextBookingDateParts(rawStr) {
+    if (!rawStr) return { dateText: "尚未排定", timeText: "請預約" };
+    const str = String(rawStr).trim();
+    const dateMatch = str.match(/(\d{4}[-/]\d{2}[-/]\d{2})/);
+    const datePart = dateMatch ? dateMatch[1] : str.split(/\s+/)[0];
+    const cleanTime = cleanTimeString(str.replace(datePart, ""));
+    const timePart = cleanTime || "已排定";
+    const dateText = formatShortDateWithWeekday(datePart) || "尚未排定";
+    return { dateText, timeText };
   }
 
   let toastTimer = null;
@@ -2889,10 +2922,7 @@
         metaTimeEl.textContent = "尚無訓練課表紀錄";
         metaTagsEl.innerHTML = "";
       } else {
-        const timeRange = (schedule.startTime && schedule.endTime)
-          ? `${schedule.date}｜${schedule.startTime} - ${schedule.endTime}`
-          : (schedule.startTime ? `${schedule.date}｜${schedule.startTime}` : schedule.date);
-        metaTimeEl.textContent = timeRange;
+        metaTimeEl.textContent = formatSessionDateTimeLabel(schedule);
         let tagsHtml = `<span class="workout-meta-pill">${schedule.type || "教練課"}</span>`;
         if (schedule.coach) {
           tagsHtml += `<span class="workout-meta-pill">教練：${schedule.coach}</span>`;
@@ -4009,9 +4039,32 @@
     const latestCoachBk = coachBookings[coachBookings.length - 1];
     const latestSelfBk = selfBookings[selfBookings.length - 1];
 
-    const nextParts = formatNextBookingDateParts(stu.nextAppointment || latestCoachBk?.confirmedSlot || "");
     const workouts = (Array.isArray(data.workouts) ? data.workouts : [])
+      .map(w => ({
+        ...w,
+        startTime: cleanTimeString(w.startTime),
+        endTime: cleanTimeString(w.endTime)
+      }))
       .sort((a, b) => b.date.localeCompare(a.date));
+
+    const todayStr = getTodayDateStr();
+    const upcomingWorkouts = [...workouts]
+      .filter(w =>
+        w.type !== "自主訓練" &&
+        w.status !== "已完成" &&
+        w.status !== "請假順延" &&
+        w.date >= todayStr
+      )
+      .sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.startTime || "").localeCompare(b.startTime || "");
+      });
+    const nextUpcoming = upcomingWorkouts[0];
+    const derivedNextSlot = nextUpcoming
+      ? `${nextUpcoming.date} ${nextUpcoming.startTime || ""}`.trim()
+      : (stu.nextAppointment || latestCoachBk?.confirmedSlot || "");
+
+    const nextParts = formatNextBookingDateParts(derivedNextSlot);
 
     STUDENTS_DB[stu.name] = {
       name: stu.name,
@@ -4024,7 +4077,7 @@
       nextBookingTime: nextParts.timeText,
       nextBookingSub: "私人教練課程",
       activeCoachBookingId: latestCoachBk?.bookingId || "",
-      nextWeekTime: latestCoachBk?.confirmedSlot || stu.nextAppointment || "尚未排定下週時段",
+      nextWeekTime: derivedNextSlot ? `${formatShortDateWithWeekday(derivedNextSlot.split(/\s+/)[0])} ${cleanTimeString(derivedNextSlot.split(/\s+/).slice(1).join(" "))}`.trim() : "尚未排定下週時段",
       nextWeekState: latestCoachBk?.studentConfirm || latestCoachBk?.status || "已排定",
       nextWeekWishText: latestCoachBk?.wishes?.length ? `志願：${latestCoachBk.wishes.join("、")}` : "尚未送出下週新增志願",
       selfBookingState: latestSelfBk?.status || "尚未預約",
