@@ -2835,7 +2835,7 @@
     const cleanTime = cleanTimeString(str.replace(datePart, ""));
     const timePart = cleanTime || "已排定";
     const dateText = formatShortDateWithWeekday(datePart) || "尚未排定";
-    return { dateText, timeText };
+    return { dateText: dateText, timeText: timePart };
   }
 
   let toastTimer = null;
