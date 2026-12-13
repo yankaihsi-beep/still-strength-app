@@ -4374,11 +4374,23 @@
         if (!latestSelfBk || !latestSelfBk.approvedSlot) return [];
         const rawApproved = String(latestSelfBk.approvedSlot).trim();
         if (!rawApproved) return [];
-        const dStr = String(latestSelfBk.date || "").trim();
-        const formatted = (dStr && rawApproved.indexOf(dStr) !== 0 && !/^\d{4}-\d{2}-\d{2}/.test(rawApproved))
-          ? `${dStr} ${cleanTimeString(rawApproved)}`
-          : rawApproved;
-        return [formatted];
+        const dateMatch = rawApproved.match(/(\d{4}[-/]\d{2}[-/]\d{2})/);
+        const dStr = (dateMatch ? dateMatch[1] : String(latestSelfBk.date || "").trim()).replace(/\//g, "-");
+        const timePartRaw = rawApproved.replace(dateMatch ? dateMatch[0] : "", "").trim();
+        const startClean = cleanTimeString(timePartRaw);
+        let slotFormatted = timePartRaw;
+        if (startClean && /^\d{2}:\d{2}$/.test(startClean)) {
+          const rangeMatch = timePartRaw.match(/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/);
+          if (rangeMatch) {
+            slotFormatted = `${rangeMatch[1]} - ${rangeMatch[2]}`;
+          } else {
+            const [hh, mm] = startClean.split(":").map(Number);
+            const endHh = String((hh + 1) % 24).padStart(2, "0");
+            const endMm = String(mm).padStart(2, "0");
+            slotFormatted = `${startClean} - ${endMm === "00" ? endHh + ":00" : endHh + ":" + endMm}`;
+          }
+        }
+        return [dStr && slotFormatted ? `${dStr} ${slotFormatted}` : (slotFormatted || dStr)];
       })(),
       selfBookingState: latestSelfBk ? (latestSelfBk.approvedSlot ? "已確認時段" : (latestSelfBk.status || "審核中")) : "尚未預約",
       selfBookingText: latestSelfBk
