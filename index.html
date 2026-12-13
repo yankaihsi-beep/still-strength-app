@@ -419,7 +419,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 0;
+    min-height: 30px;
+    padding: 5px 0;
   }
 
   .drawer-session-row + .drawer-session-row {
@@ -427,8 +428,12 @@
   }
 
   .drawer-session-time {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
+    line-height: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
     color: var(--text-primary);
     white-space: nowrap;
     min-width: 0;
@@ -437,18 +442,37 @@
   .drawer-inline-actions {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-shrink: 0;
+    height: 28px;
   }
 
   .drawer-inline-btn {
-    padding: 5px 10px;
+    height: 28px;
+    padding: 0 11px;
     font-size: 12px;
-    line-height: 1.2;
+    line-height: 26px;
     border-radius: var(--radius-pill);
     white-space: nowrap;
     cursor: pointer;
     font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .self-booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .self-booking-line {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.45;
   }
 
   .metric-sub {
@@ -1799,11 +1823,48 @@
     margin-bottom: 10px;
   }
 
+  .wish-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
   .wish-picker-title {
     font-size: 13.5px;
     font-weight: 700;
     color: var(--text-secondary);
-    margin-bottom: 8px;
+    margin-bottom: 0;
+  }
+
+  .wish-mini-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .wish-mini-btn {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wish-mini-btn.danger {
+    color: #8C3B32;
+  }
+
+  .wish-picker-card.is-locked .wish-picker-row {
+    opacity: 0.72;
   }
 
   .wish-picker-row {
@@ -2667,32 +2728,50 @@
       <button type="button" class="modal-close" data-close="selfSlotModal">✕</button>
     </div>
 
-    <div class="wish-picker-card">
-      <div class="wish-picker-title">第一志願（必填）</div>
+    <div class="wish-picker-card" data-wish-card="1">
+      <div class="wish-picker-header">
+        <div class="wish-picker-title">第一志願（必填）</div>
+        <div class="wish-mini-actions">
+          <button type="button" class="wish-mini-btn" data-wish-edit="1">編輯</button>
+          <button type="button" class="wish-mini-btn danger" data-wish-clear="1">取消</button>
+        </div>
+      </div>
       <div class="wish-picker-row">
         <input type="date" id="selfDate1" class="form-input">
-        <input type="hidden" id="selfTime1" class="form-select" value="13:00 - 17:00">
+        <input type="hidden" id="selfTime1" class="form-select" value="">
         <div class="wish-slot-group" data-target-input="selfTime1" role="group" aria-label="第一志願時段">
-          <button type="button" class="wish-slot-chip selected" data-time="13:00 - 17:00">13:00-17:00</button>
+          <button type="button" class="wish-slot-chip" data-time="13:00 - 17:00">13:00-17:00</button>
           <button type="button" class="wish-slot-chip" data-time="18:00 - 21:00">18:00-21:00</button>
         </div>
       </div>
     </div>
 
-    <div class="wish-picker-card">
-      <div class="wish-picker-title">第二志願（選填）</div>
+    <div class="wish-picker-card" data-wish-card="2">
+      <div class="wish-picker-header">
+        <div class="wish-picker-title">第二志願（選填）</div>
+        <div class="wish-mini-actions">
+          <button type="button" class="wish-mini-btn" data-wish-edit="2">編輯</button>
+          <button type="button" class="wish-mini-btn danger" data-wish-clear="2">取消</button>
+        </div>
+      </div>
       <div class="wish-picker-row">
         <input type="date" id="selfDate2" class="form-input">
-        <input type="hidden" id="selfTime2" class="form-select" value="18:00 - 21:00">
+        <input type="hidden" id="selfTime2" class="form-select" value="">
         <div class="wish-slot-group" data-target-input="selfTime2" role="group" aria-label="第二志願時段">
           <button type="button" class="wish-slot-chip" data-time="13:00 - 17:00">13:00-17:00</button>
-          <button type="button" class="wish-slot-chip selected" data-time="18:00 - 21:00">18:00-21:00</button>
+          <button type="button" class="wish-slot-chip" data-time="18:00 - 21:00">18:00-21:00</button>
         </div>
       </div>
     </div>
 
-    <div class="wish-picker-card">
-      <div class="wish-picker-title">第三志願（選填）</div>
+    <div class="wish-picker-card" data-wish-card="3">
+      <div class="wish-picker-header">
+        <div class="wish-picker-title">第三志願（選填）</div>
+        <div class="wish-mini-actions">
+          <button type="button" class="wish-mini-btn" data-wish-edit="3">編輯</button>
+          <button type="button" class="wish-mini-btn danger" data-wish-clear="3">取消</button>
+        </div>
+      </div>
       <div class="wish-picker-row">
         <input type="date" id="selfDate3" class="form-input">
         <input type="hidden" id="selfTime3" class="form-select" value="">
@@ -2704,7 +2783,7 @@
     </div>
 
     <div class="modal-footer-actions">
-      <button type="button" class="btn-secondary" data-close="selfSlotModal">取消</button>
+      <button type="button" class="btn-secondary" data-close="selfSlotModal">關閉</button>
       <button type="button" class="btn-primary" id="submitSelfSlotBtn">送出預約</button>
     </div>
   </div>
@@ -3089,7 +3168,14 @@
       }
     }
     if (selfBadge) selfBadge.textContent = student.selfBookingState || "尚未預約";
-    if (selfDetail) selfDetail.textContent = student.selfBookingText || "尚未預約自主訓練";
+    if (selfDetail) {
+      const approvedList = Array.isArray(student.selfApprovedSlots) ? student.selfApprovedSlots.filter(Boolean) : [];
+      if (approvedList.length > 0) {
+        selfDetail.innerHTML = `<div class="self-booking-list">${approvedList.map(line => `<div class="self-booking-line">• ${line}</div>`).join("")}</div>`;
+      } else {
+        selfDetail.textContent = student.selfBookingText || "尚未預約自主訓練";
+      }
+    }
 
     let count = 0;
     if (weekList.length > 0 || (student.nextWeekTime && !student.nextWeekTime.includes("尚未"))) count += 1;
@@ -4282,15 +4368,21 @@
       nextWeekTime: derivedNextSlot ? `${formatShortDateWithWeekday(derivedNextSlot.split(/\s+/)[0])} ${cleanTimeString(derivedNextSlot.split(/\s+/).slice(1).join(" "))}`.trim() : "尚未排定下週時段",
       nextWeekState: nextUpcoming ? (nextUpcoming.status || "已排定") : (latestCoachBk?.studentConfirm || latestCoachBk?.status || "尚未排定"),
       nextWeekWishText: hasWishList ? `志願：${latestCoachBk.wishes.join("、")}` : "",
-      selfBookingState: latestSelfBk?.status || "尚未預約",
+      selfBookingRowIndex: latestSelfBk?.rowIndex || null,
+      selfBookingWishes: Array.isArray(latestSelfBk?.wishes) ? latestSelfBk.wishes : [],
+      selfApprovedSlots: (() => {
+        if (!latestSelfBk || !latestSelfBk.approvedSlot) return [];
+        const rawApproved = String(latestSelfBk.approvedSlot).trim();
+        if (!rawApproved) return [];
+        const dStr = String(latestSelfBk.date || "").trim();
+        const formatted = (dStr && rawApproved.indexOf(dStr) !== 0 && !/^\d{4}-\d{2}-\d{2}/.test(rawApproved))
+          ? `${dStr} ${cleanTimeString(rawApproved)}`
+          : rawApproved;
+        return [formatted];
+      })(),
+      selfBookingState: latestSelfBk ? (latestSelfBk.approvedSlot ? "已確認時段" : (latestSelfBk.status || "審核中")) : "尚未預約",
       selfBookingText: latestSelfBk
-        ? (() => {
-            const rawSlot = String(latestSelfBk.approvedSlot || (latestSelfBk.wishes || []).join(" / ")).trim();
-            const dStr = String(latestSelfBk.date || "").trim();
-            if (!rawSlot) return dStr || "尚未預約自主訓練";
-            if (dStr && rawSlot.indexOf(dStr) === 0) return rawSlot;
-            return dStr ? `${dStr}｜${rawSlot}` : rawSlot;
-          })()
+        ? (latestSelfBk.approvedSlot ? String(latestSelfBk.approvedSlot).trim() : "審核中（等待教練確認時段）")
         : (stu.role === "體驗學員" ? "體驗方案未開放自主訓練" : "尚未預約自主訓練"),
       schedules: workouts
     };
@@ -4411,10 +4503,71 @@
     }
   });
 
+  function setSelfWishRowState(idx, dateVal, timeVal, locked = false) {
+    const card = document.querySelector(`[data-wish-card="${idx}"]`);
+    const dateEl = document.getElementById(`selfDate${idx}`);
+    const timeEl = document.getElementById(`selfTime${idx}`);
+    const group = card?.querySelector(".wish-slot-group");
+    if (dateEl) {
+      dateEl.value = dateVal || "";
+      dateEl.disabled = locked;
+    }
+    if (timeEl) {
+      timeEl.value = timeVal || "";
+    }
+    group?.querySelectorAll(".wish-slot-chip").forEach(btn => {
+      btn.classList.toggle("selected", Boolean(timeVal) && btn.dataset.time === timeVal);
+      btn.disabled = locked;
+    });
+    if (card) card.classList.toggle("is-locked", locked);
+  }
+
+  function parseWishEntryForForm(rawWish) {
+    if (!rawWish) return { date: "", time: "" };
+    const str = String(rawWish).trim();
+    const dateMatch = str.match(/(\d{4}-\d{2}-\d{2})/);
+    const datePart = dateMatch ? dateMatch[1] : "";
+    const rest = str.replace(datePart, "").trim();
+    let timePart = "";
+    if (rest.includes("13:00")) timePart = "13:00 - 17:00";
+    else if (rest.includes("18:00")) timePart = "18:00 - 21:00";
+    return { date: datePart, time: timePart };
+  }
+
+  function populateSelfSlotModalFromStudent(student) {
+    const existingWishes = (student && student.selfBookingState !== "已取消" && Array.isArray(student.selfBookingWishes))
+      ? student.selfBookingWishes
+      : [];
+    for (let i = 1; i <= 3; i++) {
+      const parsed = parseWishEntryForForm(existingWishes[i - 1]);
+      const hasPrefill = Boolean(parsed.date || parsed.time);
+      setSelfWishRowState(i, parsed.date, parsed.time, hasPrefill);
+    }
+  }
+
+  document.querySelectorAll("[data-wish-edit]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.wishEdit);
+      const dateEl = document.getElementById(`selfDate${idx}`);
+      const timeEl = document.getElementById(`selfTime${idx}`);
+      setSelfWishRowState(idx, dateEl?.value || "", timeEl?.value || "", false);
+      dateEl?.focus();
+    });
+  });
+
+  document.querySelectorAll("[data-wish-clear]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.wishClear);
+      setSelfWishRowState(idx, "", "", false);
+      showToast(`已清除第 ${idx} 志願`);
+    });
+  });
+
   document.getElementById("openNextWeekBtn")?.addEventListener("click", () => openModal("nextWeekModal"));
   document.getElementById("openSelfSlotBtn")?.addEventListener("click", () => {
     const student = STUDENTS_DB[currentStudentKey];
     if (student?.role === "體驗學員") return;
+    populateSelfSlotModalFromStudent(student);
     openModal("selfSlotModal");
   });
 
@@ -4656,7 +4809,7 @@
       const hiddenInput = targetId ? document.getElementById(targetId) : null;
       const wasSelected = chip.classList.contains("selected");
       group?.querySelectorAll(".wish-slot-chip").forEach(btn => btn.classList.remove("selected"));
-      if (wasSelected && targetId !== "selfTime1") {
+      if (wasSelected) {
         if (hiddenInput) hiddenInput.value = "";
       } else {
         chip.classList.add("selected");
@@ -4681,8 +4834,10 @@
     ].filter(Boolean);
 
     const student = STUDENTS_DB[currentStudentKey];
+    student.selfBookingWishes = wishes;
+    student.selfApprovedSlots = [];
     student.selfBookingState = "審核中";
-    student.selfBookingText = formatDateSlot(d1, t1);
+    student.selfBookingText = "審核中（等待教練確認時段）";
     updateDrawerSummary(student);
     closeModal("selfSlotModal");
     setDrawerOpen(true);
@@ -4845,14 +5000,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     const previewName = urlParams.get("student") || "";
 
-    // 預設自主預約日期為明天與後天
-    const tmr = new Date(Date.now() + 86400000);
-    const dAfter = new Date(Date.now() + 172800000);
-    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const d1El = document.getElementById("selfDate1");
-    const d2El = document.getElementById("selfDate2");
-    if (d1El) d1El.value = fmt(tmr);
-    if (d2El) d2El.value = fmt(dAfter);
+    // 自主預約日期維持空白（有既有預約時開啟彈窗再自動帶入）
 
     try {
       if (window.liff && STUDENT_LIFF_ID) {
