@@ -651,18 +651,18 @@
       color: #F5D5D0;
     }
 
-    /* 課程卡片（方案 B：極簡單行列表） */
+    /* 課程卡片（單行列表：課表・簽到・取消） */
     .session-card {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 11px 13px;
+      padding: 11px 12px;
       margin-bottom: 8px;
       box-shadow: var(--shadow-soft);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .session-card.needs-adjust {
@@ -673,14 +673,14 @@
     .session-row-left {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
       flex: 1;
       cursor: pointer;
     }
 
     .session-time {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--accent-brown);
       flex-shrink: 0;
@@ -696,22 +696,32 @@
     }
 
     .session-rem-tag {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
       flex-shrink: 0;
     }
 
+    @media (max-width: 400px) {
+      .session-rem-tag {
+        display: none;
+      }
+    }
+
     .session-row-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .session-row-btn {
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 12px;
+    }
+
+    .session-cancel-btn {
+      color: var(--clay-text);
     }
 
     /* 分頁 2：志願審核與避開備註 */
@@ -1003,9 +1013,46 @@
       margin-bottom: 24px;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
+    /* iPad 課表紀錄寬版模式 */
+    .modal-sheet.editor-wide {
+      max-width: min(880px, 94vw);
+      width: min(880px, 94vw);
+      border-radius: 24px;
+      margin-bottom: 24px;
+      padding: 18px 24px 28px;
+    }
+
+    .editor-tools-split.is-wide-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .editor-tools-split.is-wide-split > div {
+      margin-bottom: 0 !important;
+    }
+
+    .modal-sheet.editor-wide .workout-table-header,
+    .modal-sheet.editor-wide .workout-row-grid {
+      grid-template-columns: 2fr 0.9fr 0.85fr 0.85fr;
+      gap: 10px;
+    }
+
+    .modal-sheet.editor-wide .inline-num-input {
+      width: 54px;
+      padding: 6px 4px;
+      font-size: 14.5px;
+    }
+
+    .modal-sheet.editor-wide .workout-ex-name {
+      font-size: 15px;
+    }
+
+    .modal-sheet.editor-wide .coach-note-inline-wrap input {
+      padding: 9px 12px !important;
+      font-size: 13px !important;
     }
 
     .sheet-handle {
@@ -1525,14 +1572,17 @@
 
   <!-- 彈窗 1：課表編輯與執行 -->
   <div class="modal-backdrop" id="modalWorkoutEditor" onclick="handleBackdropClick(event, 'modalWorkoutEditor')">
-    <div class="modal-sheet">
+    <div class="modal-sheet" id="workoutEditorSheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div>
           <div class="sheet-title" id="workoutEditorTitle">課表紀錄</div>
           <div class="section-subtitle num" id="workoutEditorMeta"></div>
         </div>
-        <button type="button" class="close-circle" onclick="closeModal('modalWorkoutEditor')">×</button>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleEditorWide" onclick="toggleWorkoutEditorWide()">寬版</button>
+          <button type="button" class="close-circle" onclick="closeModal('modalWorkoutEditor')">×</button>
+        </div>
       </div>
       <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:nowrap; overflow-x:auto;">
         <button type="button" class="btn btn-ghost btn-sm" onclick="toggleQuickExercisePicker()">+ 加入動作</button>
@@ -1540,26 +1590,29 @@
         <button type="button" class="btn btn-secondary btn-sm" onclick="reCopySessionLineCard(activeWorkoutEditId)">確認卡</button>
       </div>
 
-      <!-- 上次課表參考區塊 -->
-      <div id="previousWorkoutRefContainer" style="display:none;"></div>
-
-      <!-- 內嵌動作快選抽屜 -->
-      <div id="quickExercisePickerBox" class="sub-card" style="display:none; margin-bottom:12px;">
-        <div class="form-label">選擇七大分類與動作加入本堂課表</div>
-        <select class="form-select" id="pickerCategorySelect" onchange="populatePickerExercises()" style="margin-bottom:8px;">
-          <option value="全部">全部分類</option>
-          <option value="上肢推">上肢推</option>
-          <option value="上肢拉">上肢拉</option>
-          <option value="下肢推">下肢推</option>
-          <option value="下肢拉">下肢拉</option>
-          <option value="單關節">單關節</option>
-          <option value="矯正與啟動">矯正與啟動</option>
-          <option value="呼吸與整合">呼吸與整合</option>
-        </select>
-        <div style="display:flex; gap:6px;">
-          <select class="form-select" id="pickerExerciseSelect"></select>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addSelectedExerciseToWorkout()">加入</button>
+      <!-- 雙欄並排工作區（寬版時左右並排：+加入動作 / 查看上次課表） -->
+      <div class="editor-tools-split" id="editorToolsSplit">
+        <!-- 內嵌動作快選抽屜 -->
+        <div id="quickExercisePickerBox" class="sub-card" style="display:none; margin-bottom:12px;">
+          <div class="form-label">選擇七大分類與動作加入本堂課表</div>
+          <select class="form-select" id="pickerCategorySelect" onchange="populatePickerExercises()" style="margin-bottom:8px;">
+            <option value="全部">全部分類</option>
+            <option value="上肢推">上肢推</option>
+            <option value="上肢拉">上肢拉</option>
+            <option value="下肢推">下肢推</option>
+            <option value="下肢拉">下肢拉</option>
+            <option value="單關節">單關節</option>
+            <option value="矯正與啟動">矯正與啟動</option>
+            <option value="呼吸與整合">呼吸與整合</option>
+          </select>
+          <div style="display:flex; gap:6px;">
+            <select class="form-select" id="pickerExerciseSelect"></select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addSelectedExerciseToWorkout()">加入</button>
+          </div>
         </div>
+
+        <!-- 上次課表參考區塊 -->
+        <div id="previousWorkoutRefContainer" style="display:none;"></div>
       </div>
 
       <div id="workoutEditorItemsContainer"></div>
@@ -1583,12 +1636,12 @@
     </div>
   </div>
 
-  <!-- 彈窗 2：完成上課並防呆扣堂確認 -->
+  <!-- 彈窗 2：完成上課與預填 Google 簽到表單 -->
   <div class="modal-backdrop" id="modalCompleteSession" onclick="handleBackdropClick(event, 'modalCompleteSession')">
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <div class="sheet-title">完成課程與堂數核銷</div>
+        <div class="sheet-title">課程簽到</div>
         <button type="button" class="close-circle" onclick="closeModal('modalCompleteSession')">×</button>
       </div>
       <div id="completeSessionBody"></div>
@@ -1874,6 +1927,7 @@
     let activeEquipEditIdx = null;
     let draftWorkoutItems = [];
     let showPrevWorkoutRef = false;
+    let isWorkoutEditorWide = false;
     let activeBookingWishId = null;
     let activeRescheduleWorkoutId = null;
     let selectedBookingSlot = "";
@@ -1944,7 +1998,7 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "API 回傳異常");
 
-        // 1. 映射學員主檔（已含後台系統最新剩餘堂數與合購雙模式標記）
+        // 1. 映射學員主檔
         appState.students = (data.students || []).map((s, idx) => ({
           studentId: `STU-${String(idx + 1).padStart(3, "0")}`,
           name: s.name,
@@ -1994,7 +2048,7 @@
             const rawStatus = b.status || "待排程";
             const mappedStatus = (rawStatus === "待排程") ? "已送出志願" : rawStatus;
             if (b.studentConfirm === "需微調" || rawStatus === "需微調") {
-              const targetWk = appState.workouts.find(w => w.studentName === b.studentName && w.status !== "已完成");
+              const targetWk = appState.workouts.find(w => w.studentName === b.studentName && w.status !== "已完成" && w.status !== "已取消");
               if (targetWk) {
                 targetWk.status = "需微調";
                 targetWk.adjustReason = b.adjustReason || "學員申請時段微調";
@@ -2296,7 +2350,8 @@
           (w.studentName === s.name || w.partnerName === s.name) &&
           w.date >= todayStr &&
           w.status !== "已完成" &&
-          w.status !== "請假順延"
+          w.status !== "請假順延" &&
+          w.status !== "已取消"
         );
         const hasPendingWish = appState.bookings.some(b =>
           b.studentName === s.name &&
@@ -2359,7 +2414,6 @@
     function normalizeSlotTimeText(rawVal) {
       if (!rawVal) return "";
       const str = String(rawVal).trim();
-      // 若為 Google Sheets 時間自動轉成的 "Sat Dec 30 1899 14:00:00 GMT+0800..." 格式，只擷取 HH:mm
       const gmtTimeMatch = str.match(/(?:1899|1900|GMT).*?(\d{2}:\d{2})(?::\d{2})?/);
       if (gmtTimeMatch) return gmtTimeMatch[1];
       if (str.includes("GMT") || str.includes("標準時間")) {
@@ -2399,6 +2453,7 @@
       const existing = appState.workouts.filter(w =>
         w.date === dateStr &&
         w.status !== "請假順延" &&
+        w.status !== "已取消" &&
         w.type !== "自主訓練"
       );
 
@@ -2478,7 +2533,12 @@
         const isClosed = dow === 0;
         const isActive = dStr === appState.selectedDate;
         const dayNum = Number(dStr.split("-")[2]);
-        const hasSessions = visibleWorkouts.some(w => w.date === dStr && w.status !== "請假順延");
+        const hasSessions = visibleWorkouts.some(w =>
+          w.date === dStr &&
+          w.type !== "自主訓練" &&
+          w.status !== "請假順延" &&
+          w.status !== "已取消"
+        );
 
         gridHtml += `
           <div class="day-cell ${isClosed ? "closed-day" : ""} ${isActive ? "active" : ""}" onclick="selectScheduleDate('${dStr}')">
@@ -2505,7 +2565,11 @@
       }
 
       const dayWorkouts = visibleWorkouts
-        .filter(w => w.date === appState.selectedDate && w.type !== "自主訓練")
+        .filter(w =>
+          w.date === appState.selectedDate &&
+          w.type !== "自主訓練" &&
+          w.status !== "已取消"
+        )
         .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
 
       if (dayWorkouts.length === 0) {
@@ -2521,13 +2585,16 @@
         const isLeave = wk.status === "請假順延";
         const needsAdjust = wk.status === "需微調";
 
-        let actionBtnHtml = "";
+        let actionBtnsHtml = "";
         if (isCompleted) {
-          actionBtnHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已簽到</button>`;
+          actionBtnsHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已簽到</button>`;
         } else if (isLeave) {
-          actionBtnHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已順延</button>`;
+          actionBtnsHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已順延</button>`;
         } else {
-          actionBtnHtml = `<button type="button" class="btn btn-primary session-row-btn" onclick="openCompleteSessionModal('${wk.workoutId}')">簽到</button>`;
+          actionBtnsHtml = `
+            <button type="button" class="btn btn-primary session-row-btn" onclick="openCompleteSessionModal('${wk.workoutId}')">簽到</button>
+            <button type="button" class="btn btn-secondary session-row-btn session-cancel-btn" onclick="cancelScheduledWorkout('${wk.workoutId}')">取消</button>
+          `;
         }
 
         return `
@@ -2539,14 +2606,84 @@
             </div>
             <div class="session-row-right">
               <button type="button" class="btn btn-secondary session-row-btn" onclick="openWorkoutEditor('${wk.workoutId}')">課表</button>
-              ${actionBtnHtml}
+              ${actionBtnsHtml}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    /* 課表紀錄彈窗與上次課表自動帶入 */
+    async function cancelScheduledWorkout(workoutId) {
+      const wk = appState.workouts.find(w => w.workoutId === workoutId);
+      if (!wk) return;
+      const displayName = wk.partnerName ? `${wk.studentName} & ${wk.partnerName}` : wk.studentName;
+      if (!window.confirm(`確定要取消「${displayName}」於 ${wk.date} ${wk.startTime} 的預約嗎？（不扣堂，將直接從當日排程移除）`)) {
+        return;
+      }
+
+      wk.status = "已取消";
+
+      // 同步清理對應學員的待排志願或下次預約顯示
+      const relatedNames = [wk.studentName, wk.partnerName].filter(Boolean);
+      relatedNames.forEach(sName => {
+        const stu = appState.students.find(s => s.name === sName);
+        if (stu && stu.nextAppointment && stu.nextAppointment.startsWith(wk.date)) {
+          stu.nextAppointment = "";
+        }
+        const matchedBk = appState.bookings.find(b =>
+          b.studentName === sName &&
+          b.bookingType === "coach" &&
+          b.confirmedSlot &&
+          b.confirmedSlot.startsWith(wk.date)
+        );
+        if (matchedBk) {
+          matchedBk.status = "已取消";
+          postToGAS({
+            action: "confirm_slot",
+            bookingId: matchedBk.bookingId,
+            status: "已取消"
+          });
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`已取消 ${displayName} 的預約並同步雲端`);
+
+      await postToGAS({
+        action: "session_checkin",
+        date: wk.date,
+        studentName: wk.studentName,
+        startTime: wk.startTime,
+        status: "已取消"
+      });
+    }
+
+    /* 課表紀錄彈窗與 iPad 寬版瀏覽切換 */
+    function syncWorkoutEditorWideUI() {
+      const sheet = document.getElementById("workoutEditorSheet");
+      const splitBox = document.getElementById("editorToolsSplit");
+      const btn = document.getElementById("btnToggleEditorWide");
+      const hasAnyToolOpen =
+        document.getElementById("quickExercisePickerBox")?.style.display !== "none" ||
+        document.getElementById("previousWorkoutRefContainer")?.style.display !== "none";
+
+      if (sheet) sheet.classList.toggle("editor-wide", isWorkoutEditorWide);
+      if (splitBox) {
+        splitBox.classList.toggle("is-wide-split", isWorkoutEditorWide && hasAnyToolOpen);
+      }
+      if (btn) {
+        btn.textContent = isWorkoutEditorWide ? "一般寬度" : "寬版";
+        btn.classList.toggle("btn-primary", isWorkoutEditorWide);
+        btn.classList.toggle("btn-secondary", !isWorkoutEditorWide);
+      }
+    }
+
+    function toggleWorkoutEditorWide() {
+      isWorkoutEditorWide = !isWorkoutEditorWide;
+      syncWorkoutEditorWideUI();
+    }
+
     function openWorkoutEditor(workoutId) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
@@ -2558,6 +2695,7 @@
       document.getElementById("quickExercisePickerBox").style.display = "none";
       document.getElementById("previousWorkoutRefContainer").style.display = "none";
       document.getElementById("btnTogglePrevWorkout").textContent = "查看上次課表";
+      syncWorkoutEditorWideUI();
 
       if (wk.items && wk.items.length > 0) {
         draftWorkoutItems = JSON.parse(JSON.stringify(wk.items));
@@ -2565,6 +2703,7 @@
         const prevWk = appState.workouts
           .filter(w =>
             w.workoutId !== wk.workoutId &&
+            w.status !== "已取消" &&
             (w.studentName === wk.studentName || w.partnerName === wk.studentName) &&
             w.date <= wk.date &&
             w.items && w.items.length > 0
@@ -2595,6 +2734,7 @@
         btn.textContent = "查看上次課表";
         box.style.display = "none";
       }
+      syncWorkoutEditorWideUI();
     }
 
     function renderPreviousWorkoutRef(wk) {
@@ -2602,6 +2742,7 @@
       const prevWk = appState.workouts
         .filter(w =>
           w.workoutId !== wk.workoutId &&
+          w.status !== "已取消" &&
           (w.studentName === wk.studentName || w.partnerName === wk.studentName) &&
           w.date <= wk.date &&
           w.items && w.items.length > 0
@@ -2636,6 +2777,7 @@
     function toggleQuickExercisePicker() {
       const box = document.getElementById("quickExercisePickerBox");
       box.style.display = box.style.display === "none" ? "block" : "none";
+      syncWorkoutEditorWideUI();
     }
 
     function populatePickerExercises() {
@@ -2732,6 +2874,7 @@
       const pastWorkouts = appState.workouts
         .filter(w =>
           w.workoutId !== currentWorkout.workoutId &&
+          w.status !== "已取消" &&
           (w.studentName === studentName || w.partnerName === studentName) &&
           w.date <= currentWorkout.date &&
           Array.isArray(w.items)
@@ -2876,7 +3019,7 @@
       showToast(res.ok ? "課表紀錄已儲存並同步至學員端" : "已暫存本機（雲端連線稍後重試）");
     }
 
-    /* 完成上課並同步《後台系統》最新剩餘堂數 */
+    /* 簽到彈窗（精簡顯示，聚焦預填 Google 簽到表單） */
     function openCompleteSessionModal(workoutId) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
@@ -2891,56 +3034,45 @@
       const prefilledFormUrl = buildPrefilledSignInFormUrl(wk.studentName, signInCoach);
 
       const poolNotice = stu.isSharedPool
-        ? `<div class="avoid-box" style="margin-top:8px;">合購共享池（主約：${escapeHtml(stu.billingOwner)}）：簽到後將自動從《後台系統》同步最新共享餘額。</div>`
+        ? `<div class="avoid-box" style="margin-top:8px;">合購共享池（主約：${escapeHtml(stu.billingOwner)}）</div>`
         : "";
 
       document.getElementById("completeSessionBody").innerHTML = `
-        <div class="sub-card" style="margin-bottom:12px;">
-          <div style="font-weight:700; font-size:15px;">${escapeHtml(wk.studentName)}${wk.partnerName ? " & " + escapeHtml(wk.partnerName) : ""}</div>
-          <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">${wk.date} ${wk.startTime}-${wk.endTime}｜${wk.type}</div>
-          <div style="font-size:11.5px; color:var(--sage-text); background:var(--sage-bg); padding:6px 10px; border-radius:10px; margin-top:8px; font-weight:600;">
-            確認簽到後將自動送出 Google 簽到表單並同步《後台系統》最新剩餘堂數
+        <div class="sub-card" style="margin-bottom:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="font-weight:700; font-size:16px;">${escapeHtml(wk.studentName)}${wk.partnerName ? " & " + escapeHtml(wk.partnerName) : ""}</div>
+            <span class="badge badge-neutral">${escapeHtml(wk.type)}</span>
           </div>
+          <div class="num" style="font-size:13px; color:var(--text-secondary); margin-top:4px;">${wk.date}（${getChineseWeekday(wk.date)}）${wk.startTime} - ${wk.endTime}｜教練：${escapeHtml(signInCoach)}</div>
           ${poolNotice}
           <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle);">
-            <span style="font-size:13px; color:var(--text-secondary);">預估剩餘堂數</span>
+            <span style="font-size:13px; color:var(--text-secondary);">剩餘堂數變化</span>
             <span class="num" style="font-size:16px; font-weight:700; color:var(--accent-brown);">${before} 堂 → ${after} 堂</span>
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button type="button" class="btn btn-primary btn-block" onclick="executeSessionCompletion('${wk.workoutId}', ${deductCount}, '已完成')">確認簽到並送出表單</button>
-          <a href="${escapeHtml(prefilledFormUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm btn-block">開啟預填 Google 簽到表單（手動確認）</a>
-          <button type="button" class="btn btn-secondary btn-block" onclick="executeSessionCompletion('${wk.workoutId}', 0, '請假順延')">當日合規請假（不扣堂，標記順延）</button>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <a href="${escapeHtml(prefilledFormUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" onclick="markSessionCompletedFromForm('${wk.workoutId}', ${deductCount})">開啟預填 Google 簽到表單</a>
         </div>
       `;
       openModal("modalCompleteSession");
     }
 
-    async function executeSessionCompletion(workoutId, deductCount, newStatus) {
+    async function markSessionCompletedFromForm(workoutId, deductCount) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
       const stu = appState.students.find(s => s.name === wk.studentName);
-      const signInCoach = wk.coach || appState.currentCoach;
 
-      wk.status = newStatus;
-      if (deductCount > 0 && stu) {
-        wk.deducted = true;
-        submitGoogleSignInForm(wk.studentName, signInCoach);
-        if (wk.partnerName) {
-          submitGoogleSignInForm(wk.partnerName, signInCoach);
-        }
-      }
-
+      wk.status = "已完成";
+      if (deductCount > 0) wk.deducted = true;
       closeModal("modalCompleteSession");
-      showToast("正在更新課表狀態並同步《後台系統》堂數...");
 
       const res = await postToGAS({
         action: "session_checkin",
         date: wk.date,
         studentName: wk.studentName,
         startTime: wk.startTime,
-        status: newStatus
+        status: "已完成"
       });
 
       if (res.ok && res.remainingSessions !== null && res.remainingSessions !== undefined && stu) {
@@ -2959,7 +3091,7 @@
 
       saveState();
       renderAll();
-      showToast(deductCount > 0 ? `已完成簽到並同步最新餘額（${stu?.remainingSessions ?? "-"} 堂）` : "已標記為請假順延（未扣堂）");
+      showToast("已開啟預填 Google 簽到表單並更新課表狀態");
     }
 
     /* =========================================================================
@@ -3060,7 +3192,7 @@
       } else {
         unscheduledHtml += `<div class="wide-grid-2">` + unscheduledStudents.map(s => {
           const lastWk = appState.workouts
-            .filter(w => (w.studentName === s.name || w.partnerName === s.name) && w.type !== "自主訓練")
+            .filter(w => (w.studentName === s.name || w.partnerName === s.name) && w.type !== "自主訓練" && w.status !== "已取消")
             .sort((a, b) => b.date.localeCompare(a.date))[0];
           const lastInfo = lastWk ? `上次上課：${lastWk.date}（${getChineseWeekday(lastWk.date)}）` : "尚未有歷史上課紀錄";
 
@@ -3158,7 +3290,7 @@
       const blockStart = isAfternoon ? 780 : 1080;
       const blockEnd = isAfternoon ? 1020 : 1260;
 
-      const onDate = appState.workouts.filter(w => w.date === dateStr && w.status !== "請假順延");
+      const onDate = appState.workouts.filter(w => w.date === dateStr && w.status !== "請假順延" && w.status !== "已取消");
       let coachClasses = 0;
       let selfCount = 0;
 
@@ -3671,12 +3803,11 @@
         const dy = e.changedTouches[0].clientY - studentSwipeStartY;
         const absX = Math.abs(dx);
         const absY = Math.abs(dy);
-        // 水平滑動超過 65px 且明顯大於垂直滑動（1.6 倍以上），避免上下看報告時誤觸
         if (absX > 65 && absX > absY * 1.6) {
           if (dx < 0) {
-            cycleStudentBySwipe(1);  // 手指往左滑 -> 下一位學員
+            cycleStudentBySwipe(1);
           } else {
-            cycleStudentBySwipe(-1); // 手指往右滑 -> 上一位學員
+            cycleStudentBySwipe(-1);
           }
         }
       }, { passive: true });
@@ -3722,7 +3853,7 @@
         .sort((a, b) => b.date.localeCompare(a.date));
 
       const stuWorkouts = appState.workouts
-        .filter(w => w.studentName === stu.name || w.partnerName === stu.name)
+        .filter(w => (w.studentName === stu.name || w.partnerName === stu.name) && w.status !== "已取消")
         .sort((a, b) => b.date.localeCompare(a.date));
 
       const HISTORY_LIMIT = 3;
@@ -3970,18 +4101,18 @@
 
     function toggleAssessmentItemExpand(assessId) {
       if (collapsedAssessmentIds[assessId] === undefined) {
-        collapsedAssessmentIds[assessId] = false; // 預設收合，點第一次展開
+        collapsedAssessmentIds[assessId] = false;
       } else {
-        collapsedAssessmentIds[assessId] = !collapsedAssessmentIds[assessId]; // 點第二次收合
+        collapsedAssessmentIds[assessId] = !collapsedAssessmentIds[assessId];
       }
       renderStudentsTab();
     }
 
     function toggleInbodyItemExpand(recordId) {
       if (collapsedInbodyIds[recordId] === undefined) {
-        collapsedInbodyIds[recordId] = false; // 預設收合，點第一次展開
+        collapsedInbodyIds[recordId] = false;
       } else {
-        collapsedInbodyIds[recordId] = !collapsedInbodyIds[recordId]; // 點第二次收合
+        collapsedInbodyIds[recordId] = !collapsedInbodyIds[recordId];
       }
       renderStudentsTab();
     }
@@ -4023,7 +4154,7 @@
                   <strong class="num" style="font-size:13.5px; color:var(--text-primary);">${rec.date}｜第 ${ord} 次紀錄</strong>
                   <div class="history-record-actions" onclick="event.stopPropagation();">
                     <button type="button" class="btn btn-secondary btn-sm" onclick="openEditInbodyModal('${rec.recordId}')">編輯</button>
-                <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="deleteInbodyRecord('${rec.recordId}')">刪除</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="deleteInbodyRecord('${rec.recordId}')">刪除</button>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="selectedInbodyRecordIndex = ${idx}; toggleInbodyItemExpand('${rec.recordId}');">${isExpanded ? "收合" : "展開"}</button>
                   </div>
                 </div>
@@ -4707,7 +4838,7 @@
       if (!isOwner()) {
         const myWorkouts = appState.workouts.filter(w => w.coach === "Vanessa" && w.date.startsWith(monthPrefix));
         const myCompleted = myWorkouts.filter(w => w.status === "已完成").length;
-        const myScheduled = myWorkouts.filter(w => w.status !== "請假順延").length;
+        const myScheduled = myWorkouts.filter(w => w.status !== "請假順延" && w.status !== "已取消").length;
 
         container.innerHTML = `
           <div class="card">
@@ -4732,7 +4863,7 @@
         return;
       }
 
-      const monthWorkouts = appState.workouts.filter(w => w.date.startsWith(monthPrefix) && w.status !== "請假順延");
+      const monthWorkouts = appState.workouts.filter(w => w.date.startsWith(monthPrefix) && w.status !== "請假順延" && w.status !== "已取消");
       const oneOnOneCount = monthWorkouts.filter(w => w.type === "一對一教練課").length;
       const oneOnTwoCount = monthWorkouts.filter(w => w.type === "一對二教練課").length;
       const trialCount = monthWorkouts.filter(w => w.type === "體驗評估課").length;
