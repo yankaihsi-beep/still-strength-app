@@ -552,30 +552,11 @@
   }
 
   .drawer-right-meta {
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
+    display: none;
   }
 
   .drawer-status-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    background: var(--accent-brown);
-    border: 1.5px solid var(--card-bg);
-    color: #FAF8F5;
-    border-radius: var(--radius-pill);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-variant-numeric: tabular-nums;
+    display: none;
   }
 
   .booking-drawer-trigger[aria-expanded="true"] .drawer-status-badge {
@@ -2403,8 +2384,8 @@
               <polyline points="9 15 11 17 15 13"></polyline>
             </svg>
           </span>
-          <span class="drawer-right-meta">
-            <span class="drawer-status-badge" id="drawerStatusBadge">1</span>
+          <span class="drawer-right-meta hidden">
+            <span class="drawer-status-badge hidden" id="drawerStatusBadge"></span>
           </span>
         </button>
       </div>
@@ -3150,11 +3131,38 @@
           <div class="drawer-session-row">
             <span class="drawer-session-time" id="confirmBannerTime">${fallbackTime}</span>
             <div class="drawer-inline-actions">
-              <button type="button" class="btn-primary drawer-inline-btn" id="btnConfirmOnTime">準時到</button>
-              <button type="button" class="btn-secondary drawer-inline-btn" id="btnNeedReschedule">需調整</button>
+              <button type="button" class="btn-primary drawer-inline-btn" id="btnDrawerFallbackConfirm">準時到</button>
+              <button type="button" class="btn-secondary drawer-inline-btn" id="btnDrawerFallbackAdjust">需調整</button>
             </div>
           </div>
         `;
+        nwListEl.querySelector("#btnDrawerFallbackConfirm")?.addEventListener("click", async () => {
+          student.nextWeekState = "已確認準時";
+          if (student.nextUpcomingWorkout) student.nextUpcomingWorkout.status = "已確認準時";
+          document.getElementById("adjustReasonBox")?.classList.add("hidden");
+          updateDrawerSummary(student);
+          showToast("已回覆教練：下週課程會準時出席");
+          if (student.activeCoachBookingId) {
+            await postToGAS({
+              action: "confirm_slot",
+              bookingId: student.activeCoachBookingId,
+              studentConfirm: "已確認準時"
+            });
+          } else if (student.nextUpcomingWorkout) {
+            await postToGAS({
+              action: "session_checkin",
+              date: student.nextUpcomingWorkout.date,
+              studentName: student.nextUpcomingWorkout.studentName,
+              startTime: student.nextUpcomingWorkout.startTime,
+              status: "已確認準時"
+            });
+          }
+        });
+        nwListEl.querySelector("#btnDrawerFallbackAdjust")?.addEventListener("click", () => {
+          const box = document.getElementById("adjustReasonBox");
+          box?.classList.remove("hidden");
+          document.getElementById("adjustReasonInput")?.focus();
+        });
       }
     }
 
@@ -3180,7 +3188,10 @@
     let count = 0;
     if (weekList.length > 0 || (student.nextWeekTime && !student.nextWeekTime.includes("尚未"))) count += 1;
     if (student.selfBookingText && !student.selfBookingText.includes("尚未") && !student.selfBookingText.includes("未開放")) count += 1;
-    if (badgeEl) badgeEl.textContent = String(Math.max(1, count));
+    if (badgeEl) {
+      badgeEl.textContent = "";
+      badgeEl.classList.add("hidden");
+    }
   }
 
   function formatDateSlot(dateStr, timeRange) {
@@ -4342,13 +4353,9 @@
         return (a.startTime || "").localeCompare(b.startTime || "");
       });
     const nextUpcoming = upcomingWorkouts[0];
-    const fallbackApptDate = (stu.nextAppointment || "").trim().split(/\s+/)[0].replace(/\//g, "-");
-    const validFallbackAppt = (fallbackApptDate && fallbackApptDate >= todayStr && workouts.length === 0)
-      ? stu.nextAppointment
-      : "";
     const derivedNextSlot = nextUpcoming
       ? `${nextUpcoming.date} ${nextUpcoming.startTime || ""}`.trim()
-      : validFallbackAppt;
+      : "";
 
     const nextParts = formatNextBookingDateParts(derivedNextSlot);
     const hasWishList = Boolean(latestCoachBk && Array.isArray(latestCoachBk.wishes) && latestCoachBk.wishes.length > 0 && latestCoachBk.status !== "已排定");
