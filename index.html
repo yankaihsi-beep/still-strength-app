@@ -341,7 +341,7 @@
 
   .metrics-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.85fr 1.15fr;
     gap: 8px;
     margin-bottom: 10px;
   }
@@ -401,10 +401,16 @@
   }
 
   .schedule-booking-group .next-booking-stack.multi-compact {
-    font-size: 11.5px;
-    line-height: 1.38;
+    font-size: 13.5px;
+    line-height: 1.45;
     font-weight: 700;
-    padding-top: 2px;
+    padding-top: 4px;
+  }
+
+  .schedule-booking-group .next-booking-stack.multi-compact.three-items {
+    font-size: 11.5px;
+    line-height: 1.36;
+    padding-top: 1px;
   }
 
   .next-booking-multi-row {
@@ -3031,6 +3037,7 @@
 
     if (weekList.length >= 2) {
       nextBookingEl.classList.add("multi-compact");
+      nextBookingEl.classList.toggle("three-items", weekList.length >= 3);
       nextBookingEl.innerHTML = weekList.map(w => {
         const dtLabel = formatShortDateWithWeekday(w.date);
         const tmLabel = cleanTimeString(w.startTime);
@@ -3039,7 +3046,7 @@
       return;
     }
 
-    nextBookingEl.classList.remove("multi-compact");
+    nextBookingEl.classList.remove("multi-compact", "three-items");
     if (weekList.length === 1) {
       const w = weekList[0];
       const dtLabel = formatShortDateWithWeekday(w.date) || "尚未排定";
@@ -3203,10 +3210,35 @@
     return `${shortDate}${dayLabel} ${timeRange}`;
   }
 
+  function getVisiblePastWorkouts(student) {
+    if (!student) return [];
+    const todayStr = getTodayDateStr();
+    const schedules = Array.isArray(student.schedules) ? student.schedules : [];
+    return schedules.filter(s => {
+      if (!s || !s.date) return false;
+      if (s.status === "請假順延") return false;
+      if (s.date > todayStr) return false;
+      if (s.date === todayStr) {
+        const validItems = Array.isArray(s.items)
+          ? s.items.filter(it => it && String(it.name || "").trim() !== "")
+          : [];
+        return validItems.length > 0;
+      }
+      return true;
+    });
+  }
+
+  function getDefaultWorkoutIndex(visibleSchedules) {
+    if (!Array.isArray(visibleSchedules) || visibleSchedules.length === 0) return 0;
+    const todayStr = getTodayDateStr();
+    const prevIdx = visibleSchedules.findIndex(s => s.date < todayStr);
+    return prevIdx >= 0 ? prevIdx : 0;
+  }
+
   function renderWorkoutList() {
     const student = STUDENTS_DB[currentStudentKey];
     if (!student) return;
-    const schedules = student.schedules || [];
+    const schedules = getVisiblePastWorkouts(student);
     const schedule = schedules[currentDateIndex] || schedules[0];
     const dateSel = document.getElementById("scheduleDateSelect");
     if (dateSel) dateSel.value = String(currentDateIndex);
@@ -3321,7 +3353,7 @@
 
   function rebuildDerivedProgressAndReviews() {
     const student = STUDENTS_DB[currentStudentKey];
-    const schedules = student ? (student.schedules || []) : [];
+    const schedules = getVisiblePastWorkouts(student);
     const ascSchedules = [...schedules].sort((a, b) => a.date.localeCompare(b.date));
 
     // 1. 重建動作表現折線圖數據
@@ -4116,16 +4148,19 @@
 
     updateDrawerSummary(student);
 
+    const visibleSchedules = getVisiblePastWorkouts(student);
+    currentDateIndex = getDefaultWorkoutIndex(visibleSchedules);
+
     const dateSelect = document.getElementById("scheduleDateSelect");
     if (dateSelect) {
-      const schedules = student.schedules || [];
-      dateSelect.innerHTML = schedules.length
-        ? schedules.map((s, idx) => {
+      dateSelect.innerHTML = visibleSchedules.length
+        ? visibleSchedules.map((s, idx) => {
             const parts = s.date.split("-");
             const shortLabel = parts.length === 3 ? `${parts[1]}/${parts[2]}` : s.date;
             return `<option value="${idx}">${shortLabel}</option>`;
           }).join("")
         : `<option value="0">尚無紀錄</option>`;
+      dateSelect.value = String(currentDateIndex);
     }
 
     rebuildDerivedProgressAndReviews();
@@ -4591,7 +4626,7 @@
   });
 
   document.getElementById("prevDateBtn")?.addEventListener("click", () => {
-    const schedules = STUDENTS_DB[currentStudentKey]?.schedules || [];
+    const schedules = getVisiblePastWorkouts(STUDENTS_DB[currentStudentKey]);
     if (currentDateIndex < schedules.length - 1) {
       currentDateIndex += 1;
       renderWorkoutList();
@@ -4878,7 +4913,8 @@
 
   document.getElementById("openRecordSelfBtn")?.addEventListener("click", () => {
     const student = STUDENTS_DB[currentStudentKey];
-    const baseSchedule = student?.schedules?.[0];
+    const visibleSchedules = getVisiblePastWorkouts(student);
+    const baseSchedule = visibleSchedules[currentDateIndex] || visibleSchedules.find(s => Array.isArray(s.items) && s.items.length > 0) || visibleSchedules[0];
     selfDraftItems = baseSchedule ? baseSchedule.items.map(it => ({
       name: it.name,
       category: it.category || "",
