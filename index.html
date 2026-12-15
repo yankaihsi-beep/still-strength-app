@@ -4451,7 +4451,7 @@
       name: stu.name,
       role: stu.role || "正式會員",
       coach: stu.coach || "KAI",
-      metricLabel: stu.role === "合購共享" ? "共享剩餘" : "剩餘堂數",
+      metricLabel: stu.isSharedPool ? "共享剩餘" : "剩餘堂數",
       metricValue: `${stu.remainingSessions ?? 0} 堂`,
       metricSub: "已與後台系統即時同步",
       nextBookingDate: nextParts.dateText,
