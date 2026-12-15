@@ -3139,17 +3139,25 @@
       let coachHtml = "";
       if (adjustSessions.length > 0) {
         coachHtml += `<div class="section-header"><div class="section-title" style="color:var(--ochre-text);">優先處理：學員申請時段微調</div></div>`;
-        coachHtml += adjustSessions.map(w => `
-          <div class="card" style="border-color:#C78A3B;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong>${escapeHtml(w.studentName)}｜${escapeHtml(w.type)}</strong>
-              <span class="badge badge-ochre">需微調</span>
+        coachHtml += adjustSessions.map(w => {
+          const matchedBk = [...appState.bookings].reverse().find(b =>
+            b.studentName === w.studentName &&
+            b.bookingType === "coach" &&
+            b.adjustReason
+          );
+          const reasonText = w.adjustReason || matchedBk?.adjustReason || "學員希望重新協調時段";
+          return `
+            <div class="card" style="border-color:#C78A3B;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong>${escapeHtml(w.studentName)}｜${escapeHtml(w.type)}</strong>
+                <span class="badge badge-ochre">需微調</span>
+              </div>
+              <div class="section-subtitle num" style="margin-bottom:6px;">原排定：${w.date}（${getChineseWeekday(w.date)}）${w.startTime}-${w.endTime}</div>
+              <div class="avoid-box">微調原因：${escapeHtml(reasonText)}</div>
+              <button type="button" class="btn btn-primary btn-sm btn-block" onclick="openRescheduleAdjustModal('${w.workoutId}')">重新排定正式時段</button>
             </div>
-            <div class="section-subtitle num" style="margin-bottom:6px;">原排定：${w.date}（${getChineseWeekday(w.date)}）${w.startTime}-${w.endTime}</div>
-            <div class="avoid-box">${escapeHtml(w.adjustReason || "學員希望重新協調時段")}</div>
-            <button type="button" class="btn btn-primary btn-sm btn-block" onclick="openRescheduleAdjustModal('${w.workoutId}')">重新排定正式時段</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       coachHtml += `<div class="section-header"><div class="section-title">下週教練課時段志願（${coachWishes.length} 筆待排）</div></div>`;
