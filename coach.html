@@ -3052,13 +3052,14 @@
         </div>
 
         <div style="display:flex; flex-direction:column; gap:10px;">
-          <a href="${escapeHtml(prefilledFormUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" onclick="markSessionCompletedFromForm('${wk.workoutId}', ${deductCount})">開啟預填 Google 簽到表單</a>
+          <a href="${escapeHtml(prefilledFormUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-block" onclick="showToast('已開啟預填 Google 簽到表單，請在表單送出後再回此確認簽到')">1. 開啟預填 Google 簽到表單</a>
+          <button type="button" class="btn btn-primary btn-block" onclick="confirmSessionCheckedIn('${wk.workoutId}', ${deductCount})">2. 我已完成表單送出，確認簽到</button>
         </div>
       `;
       openModal("modalCompleteSession");
     }
 
-    async function markSessionCompletedFromForm(workoutId, deductCount) {
+    async function confirmSessionCheckedIn(workoutId, deductCount) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
       const stu = appState.students.find(s => s.name === wk.studentName);
@@ -3066,6 +3067,7 @@
       wk.status = "已完成";
       if (deductCount > 0) wk.deducted = true;
       closeModal("modalCompleteSession");
+      showToast("正在同步《後台系統》最新剩餘堂數...");
 
       const res = await postToGAS({
         action: "session_checkin",
@@ -3091,7 +3093,7 @@
 
       saveState();
       renderAll();
-      showToast("已開啟預填 Google 簽到表單並更新課表狀態");
+      showToast(`已完成簽到並更新剩餘堂數（${stu?.remainingSessions ?? "-"} 堂）`);
     }
 
     /* =========================================================================
