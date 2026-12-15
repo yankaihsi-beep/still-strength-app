@@ -434,14 +434,16 @@
   }
 
   .drawer-session-time {
+    flex: 1;
     font-size: 14px;
     font-weight: 700;
     line-height: 28px;
     height: 28px;
-    display: inline-flex;
-    align-items: center;
+    display: block;
     color: var(--text-primary);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-width: 0;
   }
 
@@ -465,6 +467,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .drawer-inline-btn.is-selected {
+    background: var(--accent-brown);
+    color: #FAF8F5;
+    border-color: var(--accent-brown);
+  }
+
+  .drawer-inline-btn.is-selected-adjust {
+    background: #8F6024;
+    color: #FAF8F5;
+    border-color: #8F6024;
   }
 
   .self-booking-list {
@@ -2407,8 +2425,8 @@
               <div class="drawer-session-row">
                 <span class="drawer-session-time" id="confirmBannerTime">尚未排定下週時段</span>
                 <div class="drawer-inline-actions">
-                  <button type="button" class="btn-primary drawer-inline-btn" id="btnConfirmOnTime">準時到</button>
-                  <button type="button" class="btn-secondary drawer-inline-btn" id="btnNeedReschedule">需調整</button>
+                  <button type="button" class="drawer-inline-btn" id="btnConfirmOnTime">準時到</button>
+                  <button type="button" class="drawer-inline-btn" id="btnNeedReschedule">需微調</button>
                 </div>
               </div>
             </div>
@@ -3067,9 +3085,13 @@
     const selfDetail = document.getElementById("selfBookingDetail");
 
     const weekList = getNaturalWeekUpcomingWorkouts(student);
+    const activeTargetWk = student.nextUpcomingWorkout && weekList.includes(student.nextUpcomingWorkout)
+      ? student.nextUpcomingWorkout
+      : weekList[0];
+
     if (nwBadge) {
-      if (weekList.length > 0) {
-        nwBadge.textContent = weekList[0].status || student.nextWeekState || "已排定";
+      if (activeTargetWk) {
+        nwBadge.textContent = activeTargetWk.status || student.nextWeekState || "已排定";
       } else {
         nwBadge.textContent = student.nextWeekState || "已排定";
       }
@@ -3081,13 +3103,14 @@
           const dtLabel = formatShortDateWithWeekday(w.date);
           const tmLabel = cleanTimeString(w.startTime);
           const lineLabel = `${dtLabel} ${tmLabel}`.trim();
-          const stLabel = w.status && w.status !== "已排定" ? `（${w.status}）` : "";
+          const isOnTime = w.status === "已確認準時";
+          const isAdjust = w.status === "需微調";
           return `
             <div class="drawer-session-row">
-              <span class="drawer-session-time">${lineLabel}${stLabel}</span>
+              <span class="drawer-session-time">${lineLabel}</span>
               <div class="drawer-inline-actions">
-                <button type="button" class="btn-primary drawer-inline-btn" data-drawer-confirm-idx="${idx}">準時到</button>
-                <button type="button" class="btn-secondary drawer-inline-btn" data-drawer-adjust-idx="${idx}">需調整</button>
+                <button type="button" class="drawer-inline-btn ${isOnTime ? "is-selected" : ""}" data-drawer-confirm-idx="${idx}">準時到</button>
+                <button type="button" class="drawer-inline-btn ${isAdjust ? "is-selected-adjust" : ""}" data-drawer-adjust-idx="${idx}">需微調</button>
               </div>
             </div>
           `;
@@ -3099,8 +3122,13 @@
             const targetWk = weekList[idx];
             if (!targetWk) return;
             targetWk.status = "已確認準時";
+            targetWk.adjustReason = "";
             student.nextWeekState = "已確認準時";
             student.nextUpcomingWorkout = targetWk;
+            const otherAdjust = weekList.find(item => item.status === "需微調" && item.adjustReason);
+            student.nextWeekWishText = otherAdjust
+              ? `微調原因（${formatShortDateWithWeekday(otherAdjust.date)}）：${otherAdjust.adjustReason}`
+              : "";
             document.getElementById("adjustReasonBox")?.classList.add("hidden");
             updateDrawerSummary(student);
             showToast(`已回覆教練：${formatShortDateWithWeekday(targetWk.date)} ${cleanTimeString(targetWk.startTime)} 會準時出席`);
@@ -3108,17 +3136,19 @@
               await postToGAS({
                 action: "confirm_slot",
                 bookingId: student.activeCoachBookingId,
-                studentConfirm: "已確認準時"
-              });
-            } else {
-              await postToGAS({
-                action: "session_checkin",
-                date: targetWk.date,
-                studentName: targetWk.studentName || student.name,
-                startTime: targetWk.startTime,
-                status: "已確認準時"
+                status: "已確認準時",
+                studentConfirm: "已確認準時",
+                adjustReason: ""
               });
             }
+            await postToGAS({
+              action: "session_checkin",
+              date: targetWk.date,
+              studentName: targetWk.studentName || student.name,
+              startTime: targetWk.startTime,
+              status: "已確認準時",
+              adjustReason: ""
+            });
           });
         });
 
@@ -3127,25 +3157,39 @@
             const idx = Number(btn.dataset.drawerAdjustIdx);
             const targetWk = weekList[idx] || null;
             student.nextUpcomingWorkout = targetWk;
+            nwListEl.querySelectorAll("[data-drawer-confirm-idx]").forEach((b, bIdx) => {
+              if (bIdx === idx) b.classList.remove("is-selected");
+            });
+            nwListEl.querySelectorAll("[data-drawer-adjust-idx]").forEach((b, bIdx) => {
+              if (bIdx === idx) b.classList.add("is-selected-adjust");
+            });
             const box = document.getElementById("adjustReasonBox");
+            const inp = document.getElementById("adjustReasonInput");
+            if (inp) inp.value = targetWk?.adjustReason || "";
             box?.classList.remove("hidden");
-            document.getElementById("adjustReasonInput")?.focus();
+            inp?.focus();
           });
         });
       } else {
         const fallbackTime = student.nextWeekTime || "尚未排定下週時段";
+        const isOnTime = student.nextWeekState === "已確認準時";
+        const isAdjust = student.nextWeekState === "需微調";
         nwListEl.innerHTML = `
           <div class="drawer-session-row">
             <span class="drawer-session-time" id="confirmBannerTime">${fallbackTime}</span>
             <div class="drawer-inline-actions">
-              <button type="button" class="btn-primary drawer-inline-btn" id="btnDrawerFallbackConfirm">準時到</button>
-              <button type="button" class="btn-secondary drawer-inline-btn" id="btnDrawerFallbackAdjust">需調整</button>
+              <button type="button" class="drawer-inline-btn ${isOnTime ? "is-selected" : ""}" id="btnDrawerFallbackConfirm">準時到</button>
+              <button type="button" class="drawer-inline-btn ${isAdjust ? "is-selected-adjust" : ""}" id="btnDrawerFallbackAdjust">需微調</button>
             </div>
           </div>
         `;
         nwListEl.querySelector("#btnDrawerFallbackConfirm")?.addEventListener("click", async () => {
           student.nextWeekState = "已確認準時";
-          if (student.nextUpcomingWorkout) student.nextUpcomingWorkout.status = "已確認準時";
+          student.nextWeekWishText = "";
+          if (student.nextUpcomingWorkout) {
+            student.nextUpcomingWorkout.status = "已確認準時";
+            student.nextUpcomingWorkout.adjustReason = "";
+          }
           document.getElementById("adjustReasonBox")?.classList.add("hidden");
           updateDrawerSummary(student);
           showToast("已回覆教練：下週課程會準時出席");
@@ -3153,19 +3197,25 @@
             await postToGAS({
               action: "confirm_slot",
               bookingId: student.activeCoachBookingId,
-              studentConfirm: "已確認準時"
+              status: "已確認準時",
+              studentConfirm: "已確認準時",
+              adjustReason: ""
             });
-          } else if (student.nextUpcomingWorkout) {
+          }
+          if (student.nextUpcomingWorkout) {
             await postToGAS({
               action: "session_checkin",
               date: student.nextUpcomingWorkout.date,
               studentName: student.nextUpcomingWorkout.studentName,
               startTime: student.nextUpcomingWorkout.startTime,
-              status: "已確認準時"
+              status: "已確認準時",
+              adjustReason: ""
             });
           }
         });
         nwListEl.querySelector("#btnDrawerFallbackAdjust")?.addEventListener("click", () => {
+          nwListEl.querySelector("#btnDrawerFallbackConfirm")?.classList.remove("is-selected");
+          nwListEl.querySelector("#btnDrawerFallbackAdjust")?.classList.add("is-selected-adjust");
           const box = document.getElementById("adjustReasonBox");
           box?.classList.remove("hidden");
           document.getElementById("adjustReasonInput")?.focus();
@@ -4394,6 +4444,8 @@
 
     const nextParts = formatNextBookingDateParts(derivedNextSlot);
     const hasWishList = Boolean(latestCoachBk && Array.isArray(latestCoachBk.wishes) && latestCoachBk.wishes.length > 0 && latestCoachBk.status !== "已排定");
+    const adjustWk = upcomingWorkouts.find(w => w.status === "需微調" && w.adjustReason);
+    const savedAdjustReason = adjustWk?.adjustReason || latestCoachBk?.adjustReason || "";
 
     STUDENTS_DB[stu.name] = {
       name: stu.name,
@@ -4409,7 +4461,9 @@
       nextUpcomingWorkout: nextUpcoming || null,
       nextWeekTime: derivedNextSlot ? `${formatShortDateWithWeekday(derivedNextSlot.split(/\s+/)[0])} ${cleanTimeString(derivedNextSlot.split(/\s+/).slice(1).join(" "))}`.trim() : "尚未排定下週時段",
       nextWeekState: nextUpcoming ? (nextUpcoming.status || "已排定") : (latestCoachBk?.studentConfirm || latestCoachBk?.status || "尚未排定"),
-      nextWeekWishText: hasWishList ? `志願：${latestCoachBk.wishes.join("、")}` : "",
+      nextWeekWishText: savedAdjustReason
+        ? `微調原因${adjustWk ? "（" + formatShortDateWithWeekday(adjustWk.date) + "）" : ""}：${savedAdjustReason}`
+        : (hasWishList ? `志願：${latestCoachBk.wishes.join("、")}` : ""),
       selfBookingRowIndex: latestSelfBk?.rowIndex || null,
       selfBookingWishes: Array.isArray(latestSelfBk?.wishes) ? latestSelfBk.wishes : [],
       selfApprovedSlots: (() => {
@@ -4525,34 +4579,46 @@
   });
 
   document.getElementById("btnSubmitAdjustReason")?.addEventListener("click", async () => {
-    const reason = document.getElementById("adjustReasonInput")?.value.trim();
+    const inputEl = document.getElementById("adjustReasonInput");
+    const reason = inputEl?.value.trim();
     if (!reason) {
       showToast("請填寫需微調的原因");
       return;
     }
     const student = STUDENTS_DB[currentStudentKey];
     if (!student) return;
+    const targetWk = student.nextUpcomingWorkout;
     student.nextWeekState = "需微調";
-    student.nextWeekWishText = `微調原因：${reason}`;
-    if (student.nextUpcomingWorkout) student.nextUpcomingWorkout.status = "需微調";
+    if (targetWk) {
+      targetWk.status = "需微調";
+      targetWk.adjustReason = reason;
+      student.nextWeekWishText = `微調原因（${formatShortDateWithWeekday(targetWk.date)}）：${reason}`;
+    } else {
+      student.nextWeekWishText = `微調原因：${reason}`;
+    }
+    if (inputEl) inputEl.value = "";
     document.getElementById("adjustReasonBox")?.classList.add("hidden");
     updateDrawerSummary(student);
     showToast("已送出時段微調申請給教練");
+
     if (student.activeCoachBookingId) {
       await postToGAS({
         action: "confirm_slot",
         bookingId: student.activeCoachBookingId,
+        studentName: student.name,
         status: "需微調",
         studentConfirm: "需微調",
         adjustReason: reason
       });
-    } else if (student.nextUpcomingWorkout) {
+    }
+    if (targetWk) {
       await postToGAS({
         action: "session_checkin",
-        date: student.nextUpcomingWorkout.date,
-        studentName: student.nextUpcomingWorkout.studentName,
-        startTime: student.nextUpcomingWorkout.startTime,
-        status: "需微調"
+        date: targetWk.date,
+        studentName: targetWk.studentName || student.name,
+        startTime: targetWk.startTime,
+        status: "需微調",
+        adjustReason: reason
       });
     }
   });
