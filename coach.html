@@ -2635,17 +2635,23 @@
           `;
         }
 
+        const inlineAdjustText = needsAdjust
+          ? `<div style="font-size:12px; color:var(--ochre-text); margin-top:4px; font-weight:600;">需微調原因：${escapeHtml((wk.adjustReason && String(wk.adjustReason).trim()) || "學員申請時段微調")}</div>`
+          : "";
         return `
-          <div class="session-card ${needsAdjust ? "needs-adjust" : ""}">
-            <div class="session-row-left" onclick="openWorkoutEditor('${wk.workoutId}')">
-              <span class="session-time num">${escapeHtml(wk.startTime)}</span>
-              <span class="student-name-lg">${escapeHtml(displayName)}</span>
-              ${remText ? `<span class="session-rem-tag num">(${remText})</span>` : ""}
+          <div class="session-card ${needsAdjust ? "needs-adjust" : ""}" style="${needsAdjust ? "flex-direction:column; align-items:stretch;" : ""}">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;">
+              <div class="session-row-left" onclick="openWorkoutEditor('${wk.workoutId}')">
+                <span class="session-time num">${escapeHtml(wk.startTime)}</span>
+                <span class="student-name-lg">${escapeHtml(displayName)}</span>
+                ${remText ? `<span class="session-rem-tag num">(${remText})</span>` : ""}
+              </div>
+              <div class="session-row-right">
+                <button type="button" class="btn btn-secondary session-row-btn" onclick="openWorkoutEditor('${wk.workoutId}')">課表</button>
+                ${actionBtnsHtml}
+              </div>
             </div>
-            <div class="session-row-right">
-              <button type="button" class="btn btn-secondary session-row-btn" onclick="openWorkoutEditor('${wk.workoutId}')">課表</button>
-              ${actionBtnsHtml}
-            </div>
+            ${inlineAdjustText}
           </div>
         `;
       }).join("");
@@ -3181,12 +3187,9 @@
       if (adjustSessions.length > 0) {
         coachHtml += `<div class="section-header"><div class="section-title" style="color:var(--ochre-text);">優先處理：學員申請時段微調</div></div>`;
         coachHtml += adjustSessions.map(w => {
-          const matchedBk = [...appState.bookings].reverse().find(b =>
-            b.studentName === w.studentName &&
-            b.bookingType === "coach" &&
-            b.adjustReason
-          );
-          const reasonText = w.adjustReason || matchedBk?.adjustReason || "學員希望重新協調時段";
+          const reasonText = (w.adjustReason && String(w.adjustReason).trim())
+            ? String(w.adjustReason).trim()
+            : "（學員未填寫文字原因，請協助協調時段）";
           return `
             <div class="card" style="border-color:#C78A3B;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
