@@ -1928,6 +1928,7 @@
     let draftWorkoutItems = [];
     let showPrevWorkoutRef = false;
     let isWorkoutEditorWide = false;
+    let unscheduledFilterMode = "all"; // 'all' = 全部可排課, 'unscheduled' = 僅未排定
     let activeBookingWishId = null;
     let activeRescheduleWorkoutId = null;
     let selectedBookingSlot = "";
@@ -2341,25 +2342,62 @@
       return appState.bookings.filter(b => myStudentNames.has(b.studentName));
     }
 
+    function getNaturalWeekBounds(dateStr) {
+      const mondayStr = getMondayOfDate(dateStr || getTodayDateString());
+      const sundayStr = addDays(mondayStr, 6);
+      return { mondayStr, sundayStr };
+    }
+
+    function getStudentNaturalWeekCoachSessions(studentName, referenceDateStr) {
+      const { mondayStr, sundayStr } = getNaturalWeekBounds(referenceDateStr || getTodayDateString());
+      return appState.workouts.filter(w =>
+        (w.studentName === studentName || w.partnerName === studentName) &&
+        w.type !== "自主訓練" &&
+        w.status !== "請假順延" &&
+        w.status !== "已取消" &&
+        w.date >= mondayStr &&
+        w.date <= sundayStr
+      );
+    }
+
+    function isStudentCompletelyUnscheduled(student, referenceDateStr) {
+      const todayStr = referenceDateStr || getTodayDateString();
+      const hasUpcoming = appState.workouts.some(w =>
+        (w.studentName === student.name || w.partnerName === student.name) &&
+        w.date >= todayStr &&
+        w.status !== "已完成" &&
+        w.status !== "請假順延" &&
+        w.status !== "已取消"
+      );
+      const hasPendingWish = appState.bookings.some(b =>
+        b.studentName === student.name &&
+        b.bookingType === "coach" &&
+        b.status === "已送出志願"
+      );
+      return !hasUpcoming && !hasPendingWish && !student.nextAppointment;
+    }
+
     function getUnscheduledStudents() {
       const visible = getVisibleStudents();
-      const todayStr = appState.selectedDate || getTodayDateString();
+      const refDate = getTodayDateString();
       return visible.filter(s => {
         if (s.remainingSessions <= 0) return false;
-        const hasUpcoming = appState.workouts.some(w =>
-          (w.studentName === s.name || w.partnerName === s.name) &&
-          w.date >= todayStr &&
-          w.status !== "已完成" &&
-          w.status !== "請假順延" &&
-          w.status !== "已取消"
-        );
-        const hasPendingWish = appState.bookings.some(b =>
-          b.studentName === s.name &&
-          b.bookingType === "coach" &&
-          b.status === "已送出志願"
-        );
-        return !hasUpcoming && !hasPendingWish && !s.nextAppointment;
+        if (unscheduledFilterMode === "unscheduled") {
+          return isStudentCompletelyUnscheduled(s, refDate);
+        }
+        return true;
       });
+    }
+
+    function getPureUnscheduledCount() {
+      const visible = getVisibleStudents();
+      const refDate = getTodayDateString();
+      return visible.filter(s => s.remainingSessions > 0 && isStudentCompletelyUnscheduled(s, refDate)).length;
+    }
+
+    function setUnscheduledFilterMode(mode) {
+      unscheduledFilterMode = mode === "unscheduled" ? "unscheduled" : "all";
+      renderBookingsTab();
     }
 
     /* =========================================================================
@@ -3129,7 +3167,8 @@
 
       const coachTotalBadge = coachWishes.length + adjustSessions.length;
       document.getElementById("badgeCoachWishes").textContent = coachTotalBadge;
-      document.getElementById("badgeUnscheduledStudents").textContent = unscheduledStudents.length;
+      const pureUnscheduledCount = getPureUnscheduledCount();
+      document.getElementById("badgeUnscheduledStudents").textContent = pureUnscheduledCount;
       document.getElementById("badgeSelfWishes").textContent = selfWishes.length;
 
       const totalPending = coachTotalBadge + selfWishes.length;
@@ -3195,26 +3234,63 @@
       }
       document.getElementById("bookingSubCoach").innerHTML = coachHtml;
 
-      // 2. 未排課學員
-      let unscheduledHtml = `<div class="section-header"><div class="section-title">尚未排定下次課程（${unscheduledStudents.length} 位）</div></div>`;
-      if (unscheduledStudents.length === 0) {
-        unscheduledHtml += `<div class="card empty-state">目前所有持有堂數的學員皆已送出志願或完成排課</div>`;
+      // 2. 未排課學員（支援「全部可排課」與「僅未排定」篩選膠囊＋自然週已排堂數）
+      const refToday = getTodayDateString();
+      const sortedUnscheduled = [...unscheduledStudents].sort((a, b) => {
+        const aUnsched = isStudentCompletelyUnscheduled(a, refToday) ? 0 : 1;
+        const bUnsched = isStudentCompletelyUnscheduled(b, refToday) ? 0 : 1;
+        if (aUnsched !== bUnsched) return aUnsched - bUnsched;
+        const aWeekCnt = getStudentNaturalWeekCoachSessions(a.name, refToday).length;
+        const bWeekCnt = getStudentNaturalWeekCoachSessions(b.name, refToday).length;
+        return aWeekCnt - bWeekCnt;
+      });
+
+      const headingTitle = unscheduledFilterMode === "unscheduled"
+        ? `僅未排定學員（${sortedUnscheduled.length} 位）`
+        : `可排課學員（${sortedUnscheduled.length} 位｜尚未排定 ${pureUnscheduledCount} 位）`;
+
+      let unscheduledHtml = `
+        <div class="section-header" style="margin-bottom:8px;">
+          <div class="section-title">${headingTitle}</div>
+        </div>
+        <div class="chip-scroll" style="margin-bottom:12px;">
+          <button type="button" class="filter-chip ${unscheduledFilterMode === "all" ? "active" : ""}" onclick="setUnscheduledFilterMode('all')">全部可排課</button>
+          <button type="button" class="filter-chip ${unscheduledFilterMode === "unscheduled" ? "active" : ""}" onclick="setUnscheduledFilterMode('unscheduled')">僅未排定</button>
+        </div>
+      `;
+
+      if (sortedUnscheduled.length === 0) {
+        unscheduledHtml += `<div class="card empty-state">${unscheduledFilterMode === "unscheduled" ? "目前沒有尚未排定課程的學員" : "目前沒有可排課學員"}</div>`;
       } else {
-        unscheduledHtml += `<div class="wide-grid-2">` + unscheduledStudents.map(s => {
+        unscheduledHtml += `<div class="wide-grid-2">` + sortedUnscheduled.map(s => {
+          const weekSessions = getStudentNaturalWeekCoachSessions(s.name, refToday);
+          const weekCount = weekSessions.length;
+          const isUnsched = isStudentCompletelyUnscheduled(s, refToday);
+          const upcomingWk = appState.workouts
+            .filter(w => (w.studentName === s.name || w.partnerName === s.name) && w.type !== "自主訓練" && w.status !== "已完成" && w.status !== "請假順延" && w.status !== "已取消" && w.date >= refToday)
+            .sort((a, b) => (a.date + " " + a.startTime).localeCompare(b.date + " " + b.startTime))[0];
           const lastWk = appState.workouts
             .filter(w => (w.studentName === s.name || w.partnerName === s.name) && w.type !== "自主訓練" && w.status !== "已取消")
             .sort((a, b) => b.date.localeCompare(a.date))[0];
-          const lastInfo = lastWk ? `上次上課：${lastWk.date}（${getChineseWeekday(lastWk.date)}）` : "尚未有歷史上課紀錄";
+
+          const statusBadge = isUnsched
+            ? `<span class="badge badge-ochre">尚未排定</span>`
+            : `<span class="badge badge-brown num">本週已排 ${weekCount} 堂</span>`;
+
+          const subInfo = upcomingWk
+            ? `下次排課：${upcomingWk.date}（${getChineseWeekday(upcomingWk.date)}）${upcomingWk.startTime}`
+            : (lastWk ? `上次上課：${lastWk.date}（${getChineseWeekday(lastWk.date)}）` : "尚未有歷史上課紀錄");
 
           return `
             <div class="card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div>
-                  <div style="display:flex; align-items:center; gap:6px;">
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <strong style="font-size:15px;">${escapeHtml(s.name)}</strong>
                     <span class="badge badge-neutral num">${s.isSharedPool ? "共享" : "剩餘"} ${s.remainingSessions} 堂</span>
+                    ${statusBadge}
                   </div>
-                  <div class="num" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${lastInfo}</div>
+                  <div class="num" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${subInfo}</div>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleForUnscheduledStudent('${escapeHtml(s.name)}')">立即排課</button>
               </div>
