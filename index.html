@@ -3269,13 +3269,10 @@
       if (!s || !s.date) return false;
       if (s.status === "請假順延" || s.status === "已取消") return false;
       if (s.date > todayStr) return false;
-      if (s.date === todayStr) {
-        const validItems = Array.isArray(s.items)
-          ? s.items.filter(it => it && String(it.name || "").trim() !== "")
-          : [];
-        return validItems.length > 0;
-      }
-      return true;
+      const validItems = Array.isArray(s.items)
+        ? s.items.filter(it => it && String(it.name || "").trim() !== "")
+        : [];
+      return validItems.length > 0;
     });
   }
 
