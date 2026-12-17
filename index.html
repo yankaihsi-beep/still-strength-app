@@ -3038,6 +3038,7 @@
         w.type !== "自主訓練" &&
         w.status !== "已完成" &&
         w.status !== "請假順延" &&
+        w.status !== "已取消" &&
         w.date >= todayStr &&
         w.date <= weekEndStr
       )
@@ -3266,7 +3267,7 @@
     const schedules = Array.isArray(student.schedules) ? student.schedules : [];
     return schedules.filter(s => {
       if (!s || !s.date) return false;
-      if (s.status === "請假順延") return false;
+      if (s.status === "請假順延" || s.status === "已取消") return false;
       if (s.date > todayStr) return false;
       if (s.date === todayStr) {
         const validItems = Array.isArray(s.items)
@@ -4431,6 +4432,7 @@
         w.type !== "自主訓練" &&
         w.status !== "已完成" &&
         w.status !== "請假順延" &&
+        w.status !== "已取消" &&
         w.date >= todayStr
       )
       .sort((a, b) => {
