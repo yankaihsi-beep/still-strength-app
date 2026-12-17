@@ -2658,6 +2658,52 @@
       }).join("");
     }
 
+    async function cancelAdjustedWorkoutDirectly(workoutId) {
+      const wk = appState.workouts.find(w => w.workoutId === workoutId);
+      if (!wk) return;
+      const displayName = wk.partnerName ? `${wk.studentName} & ${wk.partnerName}` : wk.studentName;
+
+      wk.status = "已取消";
+      wk.adjustReason = "";
+
+      const relatedNames = [wk.studentName, wk.partnerName].filter(Boolean);
+      relatedNames.forEach(sName => {
+        const stu = appState.students.find(s => s.name === sName);
+        if (stu && stu.nextAppointment && stu.nextAppointment.startsWith(wk.date)) {
+          stu.nextAppointment = "";
+        }
+        const matchedBk = appState.bookings.find(b =>
+          b.studentName === sName &&
+          b.bookingType === "coach" &&
+          b.confirmedSlot &&
+          b.confirmedSlot.startsWith(wk.date)
+        );
+        if (matchedBk) {
+          matchedBk.status = "已取消";
+          matchedBk.adjustReason = "";
+          postToGAS({
+            action: "confirm_slot",
+            bookingId: matchedBk.bookingId,
+            status: "已取消",
+            adjustReason: ""
+          });
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`已取消 ${displayName}（${wk.date} ${wk.startTime}）的課程並同步雲端`);
+
+      await postToGAS({
+        action: "session_checkin",
+        date: wk.date,
+        studentName: wk.studentName,
+        startTime: wk.startTime,
+        status: "已取消",
+        adjustReason: ""
+      });
+    }
+
     async function cancelScheduledWorkout(workoutId) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
@@ -3199,7 +3245,10 @@
               </div>
               <div class="section-subtitle num" style="margin-bottom:6px;">原排定：${w.date}（${getChineseWeekday(w.date)}）${w.startTime}-${w.endTime}</div>
               <div class="avoid-box">微調原因：${escapeHtml(reasonText)}</div>
-              <button type="button" class="btn btn-primary btn-sm btn-block" onclick="openRescheduleAdjustModal('${w.workoutId}')">重新排定正式時段</button>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openRescheduleAdjustModal('${w.workoutId}')">重新更改</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="color:var(--clay-text);" onclick="cancelAdjustedWorkoutDirectly('${w.workoutId}')">取消</button>
+              </div>
             </div>
           `;
         }).join("");
