@@ -1592,23 +1592,18 @@
 
       <!-- 雙欄並排工作區（寬版時左右並排：+加入動作 / 查看上次課表） -->
       <div class="editor-tools-split" id="editorToolsSplit">
-        <!-- 內嵌動作快選抽屜 -->
+        <!-- 內嵌動作快選抽屜（對齊學員端自主訓練版型） -->
         <div id="quickExercisePickerBox" class="sub-card" style="display:none; margin-bottom:12px;">
-          <div class="form-label">選擇七大分類與動作加入本堂課表</div>
-          <select class="form-select" id="pickerCategorySelect" onchange="populatePickerExercises()" style="margin-bottom:8px;">
-            <option value="全部">全部分類</option>
-            <option value="上肢推">上肢推</option>
-            <option value="上肢拉">上肢拉</option>
-            <option value="下肢推">下肢推</option>
-            <option value="下肢拉">下肢拉</option>
-            <option value="單關節">單關節</option>
-            <option value="矯正與啟動">矯正與啟動</option>
-            <option value="呼吸與整合">呼吸與整合</option>
-          </select>
-          <div style="display:flex; gap:6px;">
-            <select class="form-select" id="pickerExerciseSelect"></select>
-            <button type="button" class="btn btn-primary btn-sm" onclick="addSelectedExerciseToWorkout()">加入</button>
+          <div class="form-label" style="margin-bottom:8px;">+ 從動作庫加入動作</div>
+          <div id="pickerCategoryCapsules" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+          <select class="form-select" id="pickerExerciseSelect" onchange="handlePickerExerciseChange()" style="margin-bottom:10px;"></select>
+          <div style="margin-bottom:10px;">
+            <div class="form-label" style="font-size:11.5px; margin-bottom:5px;">常用器材</div>
+            <div id="pickerPrimaryEquipCapsules" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+            <div class="form-label" style="font-size:11.5px; margin-bottom:5px;">其他器材</div>
+            <div id="pickerOtherEquipCapsules" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           </div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" onclick="addSelectedExerciseToWorkout()">加入清單</button>
         </div>
 
         <!-- 上次課表參考區塊 -->
@@ -2871,13 +2866,61 @@
       syncWorkoutEditorWideUI();
     }
 
+    let pickerSelectedCategory = "全部";
+    let pickerSelectedEquip = "槓鈴";
+
+    function renderPickerCategoryCapsules() {
+      const wrap = document.getElementById("pickerCategoryCapsules");
+      if (!wrap) return;
+      const cats = ["全部", ...CATEGORIES];
+      wrap.innerHTML = cats.map(c => `
+        <button type="button" class="filter-chip ${pickerSelectedCategory === c ? "active" : ""}" style="padding:5px 11px; font-size:12px;" onclick="selectPickerCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
+      `).join("");
+    }
+
+    function selectPickerCategory(cat) {
+      pickerSelectedCategory = cat;
+      renderPickerCategoryCapsules();
+      populatePickerExercises();
+    }
+
+    function renderPickerEquipCapsules() {
+      const primaryWrap = document.getElementById("pickerPrimaryEquipCapsules");
+      const otherWrap = document.getElementById("pickerOtherEquipCapsules");
+      const renderChips = (list) => list.map(eq => `
+        <button type="button" class="filter-chip ${pickerSelectedEquip === eq ? "active" : ""}" style="padding:5px 11px; font-size:12px;" onclick="selectPickerEquip('${escapeHtml(eq)}')">${escapeHtml(eq)}</button>
+      `).join("");
+      if (primaryWrap) primaryWrap.innerHTML = renderChips(COMMON_EQUIPMENTS);
+      if (otherWrap) otherWrap.innerHTML = renderChips(OTHER_EQUIPMENTS);
+    }
+
+    function selectPickerEquip(eq) {
+      pickerSelectedEquip = eq;
+      renderPickerEquipCapsules();
+    }
+
+    function handlePickerExerciseChange() {
+      const sel = document.getElementById("pickerExerciseSelect");
+      const ex = appState.exercises.find(e => e.id === sel?.value);
+      if (ex && ex.equip) {
+        pickerSelectedEquip = ex.equip;
+        renderPickerEquipCapsules();
+      }
+    }
+
     function populatePickerExercises() {
-      const cat = document.getElementById("pickerCategorySelect").value;
+      renderPickerCategoryCapsules();
+      const cat = pickerSelectedCategory || "全部";
       const list = cat === "全部"
         ? appState.exercises
         : appState.exercises.filter(e => e.category === cat);
       const sel = document.getElementById("pickerExerciseSelect");
-      sel.innerHTML = list.map(e => `<option value="${e.id}">${escapeHtml(e.name)}（${escapeHtml(e.equip)}）</option>`).join("");
+      if (!sel) return;
+      sel.innerHTML = list.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join("");
+      if (list.length > 0 && list[0].equip) {
+        pickerSelectedEquip = list[0].equip;
+      }
+      renderPickerEquipCapsules();
     }
 
     function addSelectedExerciseToWorkout() {
@@ -2885,14 +2928,15 @@
       const ex = appState.exercises.find(e => e.id === exId);
       if (!ex) return;
 
+      const chosenEquip = pickerSelectedEquip || ex.equip || "徒手";
       const wk = appState.workouts.find(w => w.workoutId === activeWorkoutEditId);
       const prevRec = wk ? getExerciseLastRecord(wk.studentName, ex.name, wk) : null;
 
       draftWorkoutItems.push({
         name: ex.name,
         category: ex.category || "矯正與啟動",
-        equip: ex.equip,
-        weight: prevRec ? Number(prevRec.weight) : (ex.equip === "徒手" || ex.equip === "滾筒" ? 0 : 20),
+        equip: chosenEquip,
+        weight: prevRec ? Number(prevRec.weight) : (chosenEquip === "徒手" || chosenEquip === "滾筒" ? 0 : 20),
         reps: 10,
         sets: 3,
         rir: "2",
@@ -2900,6 +2944,7 @@
         note: ""
       });
       renderWorkoutEditorItems();
+      showToast(`已加入：${ex.name}（${chosenEquip}）`);
     }
 
     function removeDraftItem(idx) {
