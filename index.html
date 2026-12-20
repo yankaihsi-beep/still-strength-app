@@ -3031,21 +3031,24 @@
   function getNaturalWeekUpcomingWorkouts(student) {
     if (!student) return [];
     const todayStr = getTodayDateStr();
-    const weekEndStr = getWeekEndSundayStr(todayStr);
     const schedules = Array.isArray(student.schedules) ? student.schedules : [];
-    return schedules
+    const allUpcoming = schedules
       .filter(w =>
         w.type !== "自主訓練" &&
         w.status !== "已完成" &&
         w.status !== "請假順延" &&
         w.status !== "已取消" &&
-        w.date >= todayStr &&
-        w.date <= weekEndStr
+        w.date >= todayStr
       )
       .sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         return (a.startTime || "").localeCompare(b.startTime || "");
-      })
+      });
+    if (allUpcoming.length === 0) return [];
+    // 以「最近一筆未完成預約」所屬的自然週（週一～週日）為準，避免週日或本週已上完時漏掉下週多筆課程
+    const weekEndStr = getWeekEndSundayStr(allUpcoming[0].date);
+    return allUpcoming
+      .filter(w => w.date <= weekEndStr)
       .slice(0, 3);
   }
 
