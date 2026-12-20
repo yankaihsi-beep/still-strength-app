@@ -2633,12 +2633,18 @@
         const isCompleted = wk.status === "已完成";
         const isLeave = wk.status === "請假順延";
         const needsAdjust = wk.status === "需微調";
+        const isFuture = wk.date > getTodayDateString();
 
         let actionBtnsHtml = "";
         if (isCompleted) {
           actionBtnsHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已簽到</button>`;
         } else if (isLeave) {
           actionBtnsHtml = `<button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.65;">已順延</button>`;
+        } else if (isFuture) {
+          actionBtnsHtml = `
+            <button type="button" class="btn btn-secondary session-row-btn" disabled style="opacity:0.45;" title="尚未到上課日，無法提前簽到">簽到</button>
+            <button type="button" class="btn btn-secondary session-row-btn session-cancel-btn" onclick="cancelScheduledWorkout('${wk.workoutId}')">取消</button>
+          `;
         } else {
           actionBtnsHtml = `
             <button type="button" class="btn btn-primary session-row-btn" onclick="openCompleteSessionModal('${wk.workoutId}')">簽到</button>
@@ -3177,6 +3183,10 @@
     function openCompleteSessionModal(workoutId) {
       const wk = appState.workouts.find(w => w.workoutId === workoutId);
       if (!wk) return;
+      if (wk.date > getTodayDateString()) {
+        showToast("尚未到上課日，無法提前簽到");
+        return;
+      }
       const stu = appState.students.find(s => s.name === wk.studentName);
       if (!stu) return;
 
