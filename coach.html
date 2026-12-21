@@ -1716,6 +1716,22 @@
     </div>
   </div>
 
+  <!-- 彈窗 4-B：核准自主訓練單一小時時段 -->
+  <div class="modal-backdrop" id="modalApproveSelfHour" onclick="handleBackdropClick(event, 'modalApproveSelfHour')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title" id="approveSelfHourTitle">選擇自主訓練時段（1 小時）</div>
+          <div class="section-subtitle" id="approveSelfHourMeta">請從學員申請的區間內挑選 1 個小時核准</div>
+        </div>
+        <button type="button" class="close-circle" onclick="closeModal('modalApproveSelfHour')">×</button>
+      </div>
+      <div id="approveSelfHourSlots" style="display:grid; grid-template-columns: 1fr; gap:8px; margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary btn-block" id="btnConfirmSelfHour" onclick="confirmSelfTrainingHour()">確認核准此時段並複製 LINE 確認卡</button>
+    </div>
+  </div>
+
   <!-- 彈窗 5：新增動作評估報告（含一鍵貼上報告長圖） -->
   <div class="modal-backdrop" id="modalAddAssessment" onclick="handleBackdropClick(event, 'modalAddAssessment')">
     <div class="modal-sheet">
@@ -2631,6 +2647,7 @@
         const remText = stu ? `${stu.isSharedPool ? "共享" : "剩"}${stu.remainingSessions}堂` : "";
         const displayName = wk.partnerName ? `${wk.studentName} & ${wk.partnerName}` : wk.studentName;
         const isCompleted = wk.status === "已完成";
+        const isConfirmed = wk.status === "已確認準時";
         const isLeave = wk.status === "請假順延";
         const needsAdjust = wk.status === "需微調";
         const isFuture = wk.date > getTodayDateString();
@@ -2662,6 +2679,7 @@
                 <span class="session-time num">${escapeHtml(wk.startTime)}</span>
                 <span class="student-name-lg">${escapeHtml(displayName)}</span>
                 ${remText ? `<span class="session-rem-tag num">(${remText})</span>` : ""}
+                ${isConfirmed ? `<span class="badge badge-sage" style="padding:2px 7px; font-size:10.5px;">已確認</span>` : ""}
               </div>
               <div class="session-row-right">
                 <button type="button" class="btn btn-secondary session-row-btn" onclick="openWorkoutEditor('${wk.workoutId}')">課表</button>
@@ -3446,7 +3464,7 @@
                     <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${load.detail}</div>
                     <div style="margin-top:4px;">${loadBadge}</div>
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm" onclick="approveSelfTrainingWish('${b.bookingId}', ${idx})">核准</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openApproveSelfHourModal('${b.bookingId}', ${idx})">挑選時段</button>
                 </div>
               `;
             }).join("");
@@ -3762,11 +3780,102 @@
       triggerZeroQuotaLineCard(cardText);
     }
 
-    async function approveSelfTrainingWish(bookingId, wishIndex) {
+    let activeSelfApproveBookingId = null;
+    let activeSelfApproveWishIndex = null;
+    let selectedSelfApproveSlot = "";
+
+    function getOneHourBlocksFromPeriod(periodStr) {
+      const clean = normalizeSlotTimeText(periodStr).replace(/\s+/g, "");
+      const m = clean.match(/(\d{1,2}:\d{2})-(\d{1,2}:\d{2})/);
+      if (!m) {
+        const single = clean.match(/(\d{1,2}:\d{2})/);
+        if (single) {
+          const s = timeToMinutes(single[1]);
+          return [`${minutesToTime(s)} - ${minutesToTime(s + 60)}`];
+        }
+        return ["13:00 - 14:00", "14:00 - 15:00", "15:00 - 16:00", "16:00 - 17:00"];
+      }
+      const startMin = timeToMinutes(m[1]);
+      const endMin = timeToMinutes(m[2]);
+      const blocks = [];
+      for (let t = startMin; t + 60 <= endMin; t += 60) {
+        blocks.push(`${minutesToTime(t)} - ${minutesToTime(t + 60)}`);
+      }
+      return blocks.length > 0 ? blocks : [`${minutesToTime(startMin)} - ${minutesToTime(startMin + 60)}`];
+    }
+
+    function getSingleHourStudioLoad(dateStr, slotLabel) {
+      const [sStr, eStr] = slotLabel.split(" - ");
+      const bStart = timeToMinutes(sStr);
+      const bEnd = timeToMinutes(eStr);
+      const onDate = appState.workouts.filter(w => w.date === dateStr && w.status !== "請假順延" && w.status !== "已取消");
+      let coachClasses = 0;
+      let selfCount = 0;
+      onDate.forEach(w => {
+        const ws = timeToMinutes(w.startTime);
+        const we = timeToMinutes(w.endTime);
+        if (ws < bEnd && we > bStart) {
+          if (w.type === "自主訓練") selfCount++;
+          else coachClasses++;
+        }
+      });
+      return { total: coachClasses + selfCount, coachClasses, selfCount };
+    }
+
+    function openApproveSelfHourModal(bookingId, wishIndex) {
       const bk = appState.bookings.find(b => b.bookingId === bookingId);
       if (!bk || !bk.wishes[wishIndex]) return;
       const chosen = bk.wishes[wishIndex];
-      const cleanPeriod = normalizeSlotTimeText(chosen.period);
+      activeSelfApproveBookingId = bookingId;
+      activeSelfApproveWishIndex = wishIndex;
+      selectedSelfApproveSlot = "";
+
+      const blocks = getOneHourBlocksFromPeriod(chosen.period);
+      document.getElementById("approveSelfHourTitle").textContent = `核准自主訓練｜${bk.studentName}`;
+      document.getElementById("approveSelfHourMeta").textContent = `${chosen.date}（申請區間：${normalizeSlotTimeText(chosen.period)}）— 請選擇 1 小時`;
+
+      const container = document.getElementById("approveSelfHourSlots");
+      container.innerHTML = blocks.map(slotLabel => {
+        const load = getSingleHourStudioLoad(chosen.date, slotLabel);
+        const badgeClass = load.total >= 3 ? "badge-ochre" : "badge-sage";
+        const badgeText = `場內 ${load.total} 人（${load.coachClasses} 教練課＋${load.selfCount} 自主）`;
+        return `
+          <button type="button" class="filter-chip self-hour-pick-btn num" data-slot="${slotLabel}"
+            onclick="selectSelfHourSlotBtn(this, '${slotLabel}')"
+            style="display:flex; align-items:center; justify-content:space-between; border-radius:14px; padding:11px 14px; text-align:left;">
+            <strong style="font-size:14px;">${slotLabel}</strong>
+            <span class="badge ${badgeClass} num" style="font-size:10.5px;">${badgeText}</span>
+          </button>
+        `;
+      }).join("");
+
+      openModal("modalApproveSelfHour");
+    }
+
+    function selectSelfHourSlotBtn(btn, slotLabel) {
+      document.querySelectorAll(".self-hour-pick-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedSelfApproveSlot = slotLabel;
+    }
+
+    async function confirmSelfTrainingHour() {
+      if (!activeSelfApproveBookingId || activeSelfApproveWishIndex === null) return;
+      if (!selectedSelfApproveSlot) {
+        showToast("請先點選一個 1 小時時段");
+        return;
+      }
+      const bookingId = activeSelfApproveBookingId;
+      const wishIndex = activeSelfApproveWishIndex;
+      const approvedHour = selectedSelfApproveSlot;
+      closeModal("modalApproveSelfHour");
+      await approveSelfTrainingWish(bookingId, wishIndex, approvedHour);
+    }
+
+    async function approveSelfTrainingWish(bookingId, wishIndex, customHourSlot) {
+      const bk = appState.bookings.find(b => b.bookingId === bookingId);
+      if (!bk || !bk.wishes[wishIndex]) return;
+      const chosen = bk.wishes[wishIndex];
+      const cleanPeriod = customHourSlot ? String(customHourSlot).trim() : normalizeSlotTimeText(chosen.period);
       const timeParts = cleanPeriod.split("-");
       const startTime = (timeParts[0] || "14:00").trim();
       let endTime = (timeParts[1] || "").trim();
