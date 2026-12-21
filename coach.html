@@ -2678,7 +2678,6 @@
               <div class="session-row-left" onclick="openWorkoutEditor('${wk.workoutId}')">
                 <span class="session-time num">${escapeHtml(wk.startTime)}</span>
                 <span class="student-name-lg">${escapeHtml(displayName)}</span>
-                ${remText ? `<span class="session-rem-tag num">(${remText})</span>` : ""}
                 ${isConfirmed ? `<span class="badge badge-sage" style="padding:2px 7px; font-size:10.5px;">已確認</span>` : ""}
               </div>
               <div class="session-row-right">
