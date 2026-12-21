@@ -3239,8 +3239,14 @@
     if (selfBadge) selfBadge.textContent = student.selfBookingState || "尚未預約";
     if (selfDetail) {
       const approvedList = Array.isArray(student.selfApprovedSlots) ? student.selfApprovedSlots.filter(Boolean) : [];
+      const wishList = Array.isArray(student.selfBookingWishes) ? student.selfBookingWishes.filter(Boolean) : [];
       if (approvedList.length > 0) {
         selfDetail.innerHTML = `<div class="self-booking-list">${approvedList.map(line => `<div class="self-booking-line">• ${line}</div>`).join("")}</div>`;
+      } else if (student.selfBookingState === "審核中" && wishList.length > 0) {
+        selfDetail.innerHTML = `
+          <div style="font-size:13.5px; color:var(--text-secondary); margin-bottom:4px;">${student.selfBookingText || "審核中（等待教練確認時段）"}</div>
+          <div class="self-booking-list">${wishList.map(line => `<div class="self-booking-line">• ${line}</div>`).join("")}</div>
+        `;
       } else {
         selfDetail.textContent = student.selfBookingText || "尚未預約自主訓練";
       }
@@ -4445,7 +4451,13 @@
       : "";
 
     const nextParts = formatNextBookingDateParts(derivedNextSlot);
-    const hasWishList = Boolean(latestCoachBk && Array.isArray(latestCoachBk.wishes) && latestCoachBk.wishes.length > 0 && latestCoachBk.status !== "已排定");
+    const hasWishList = Boolean(
+      latestCoachBk &&
+      Array.isArray(latestCoachBk.wishes) &&
+      latestCoachBk.wishes.length > 0 &&
+      !["已排定", "已確認準時", "已取消"].includes(latestCoachBk.status) &&
+      !nextUpcoming
+    );
     const adjustWk = upcomingWorkouts.find(w => w.status === "需微調" && w.adjustReason);
     const savedAdjustReason = adjustWk?.adjustReason || latestCoachBk?.adjustReason || "";
 
