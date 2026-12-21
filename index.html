@@ -3109,13 +3109,19 @@
           const lineLabel = `${dtLabel} ${tmLabel}`.trim();
           const isOnTime = w.status === "已確認準時";
           const isAdjust = w.status === "需微調";
+          const reasonHtml = (isAdjust && w.adjustReason)
+            ? `<div style="font-size:12.5px; color:#8F6024; padding:0 0 4px; line-height:1.4;">微調原因：${w.adjustReason}</div>`
+            : "";
           return `
-            <div class="drawer-session-row">
-              <span class="drawer-session-time">${lineLabel}</span>
-              <div class="drawer-inline-actions">
-                <button type="button" class="drawer-inline-btn ${isOnTime ? "is-selected" : ""}" data-drawer-confirm-idx="${idx}">準時到</button>
-                <button type="button" class="drawer-inline-btn ${isAdjust ? "is-selected-adjust" : ""}" data-drawer-adjust-idx="${idx}">需微調</button>
+            <div class="drawer-session-row" style="flex-direction:column; align-items:stretch; gap:2px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
+                <span class="drawer-session-time">${lineLabel}</span>
+                <div class="drawer-inline-actions">
+                  <button type="button" class="drawer-inline-btn ${isOnTime ? "is-selected" : ""}" data-drawer-confirm-idx="${idx}">準時到</button>
+                  <button type="button" class="drawer-inline-btn ${isAdjust ? "is-selected-adjust" : ""}" data-drawer-adjust-idx="${idx}">需微調</button>
+                </div>
               </div>
+              ${reasonHtml}
             </div>
           `;
         }).join("");
@@ -3129,10 +3135,7 @@
             targetWk.adjustReason = "";
             student.nextWeekState = "已確認準時";
             student.nextUpcomingWorkout = targetWk;
-            const otherAdjust = weekList.find(item => item.status === "需微調" && item.adjustReason);
-            student.nextWeekWishText = otherAdjust
-              ? `微調原因（${formatShortDateWithWeekday(otherAdjust.date)}）：${otherAdjust.adjustReason}`
-              : "";
+            student.nextWeekWishText = "";
             document.getElementById("adjustReasonBox")?.classList.add("hidden");
             updateDrawerSummary(student);
             showToast(`已回覆教練：${formatShortDateWithWeekday(targetWk.date)} ${cleanTimeString(targetWk.startTime)} 會準時出席`);
@@ -4475,8 +4478,8 @@
       nextUpcomingWorkout: nextUpcoming || null,
       nextWeekTime: derivedNextSlot ? `${formatShortDateWithWeekday(derivedNextSlot.split(/\s+/)[0])} ${cleanTimeString(derivedNextSlot.split(/\s+/).slice(1).join(" "))}`.trim() : "尚未排定下週時段",
       nextWeekState: nextUpcoming ? (nextUpcoming.status || "已排定") : (latestCoachBk?.studentConfirm || latestCoachBk?.status || "尚未排定"),
-      nextWeekWishText: savedAdjustReason
-        ? `微調原因${adjustWk ? "（" + formatShortDateWithWeekday(adjustWk.date) + "）" : ""}：${savedAdjustReason}`
+      nextWeekWishText: (!nextUpcoming && savedAdjustReason)
+        ? `微調原因：${savedAdjustReason}`
         : (hasWishList ? `志願：${latestCoachBk.wishes.join("、")}` : ""),
       selfBookingRowIndex: latestSelfBk?.rowIndex || null,
       selfBookingWishes: Array.isArray(latestSelfBk?.wishes) ? latestSelfBk.wishes : [],
@@ -4606,7 +4609,7 @@
     if (targetWk) {
       targetWk.status = "需微調";
       targetWk.adjustReason = reason;
-      student.nextWeekWishText = `微調原因（${formatShortDateWithWeekday(targetWk.date)}）：${reason}`;
+      student.nextWeekWishText = "";
     } else {
       student.nextWeekWishText = `微調原因：${reason}`;
     }
