@@ -690,9 +690,9 @@
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.25;
     }
 
     .session-rem-tag {
@@ -1967,7 +1967,9 @@
     let draftInbodyImage = "";
     let editingExerciseId = null;
     let editingAssessmentId = null;
+    let editingAssessmentOrigDate = "";
     let editingInbodyRecordId = null;
+    let editingInbodyOrigDate = "";
     let selectedAssessmentIndex = 0;
     let showAllAssessmentsMode = false;
     let collapsedAssessmentIds = {};
@@ -2075,13 +2077,7 @@
           if (b.bookingType === "coach") {
             const rawStatus = b.status || "待排程";
             const mappedStatus = (rawStatus === "待排程") ? "已送出志願" : rawStatus;
-            if (b.studentConfirm === "需微調" || rawStatus === "需微調") {
-              const targetWk = appState.workouts.find(w => w.studentName === b.studentName && w.status !== "已完成" && w.status !== "已取消");
-              if (targetWk) {
-                targetWk.status = "需微調";
-                targetWk.adjustReason = b.adjustReason || "學員申請時段微調";
-              }
-            }
+
             return {
               bookingId: b.bookingId || `BK-${idx}`,
               rowIndex: b.rowIndex,
@@ -2179,9 +2175,10 @@
       } catch (err) {
         console.error("雲端同步失敗:", err);
         if (dotEl) dotEl.classList.remove("syncing");
-        if (statusText) statusText.textContent = "離線模式（點擊右上角重試）";
         applyCoachRoleUI();
+        if (statusText) statusText.textContent = "連線異常（點擊右上角重試）";
         renderAll();
+        showToast("雲端同步失敗：" + (err.message || "請檢查網路或 GAS 部署"));
       }
     }
 
@@ -3726,8 +3723,20 @@
       } else if (activeRescheduleWorkoutId) {
         const wk = appState.workouts.find(w => w.workoutId === activeRescheduleWorkoutId);
         if (!wk) return;
+        const origDate = wk.date;
+        const origStartTime = wk.startTime;
         studentName = wk.studentName;
         partnerName = wk.partnerName || "";
+        if (origDate !== dateStr || origStartTime !== startTime) {
+          await postToGAS({
+            action: "session_checkin",
+            date: origDate,
+            studentName: wk.studentName,
+            startTime: origStartTime,
+            status: "已取消",
+            adjustReason: ""
+          });
+        }
         wk.date = dateStr;
         wk.startTime = startTime;
         wk.endTime = endTime;
@@ -3886,7 +3895,7 @@
       bk.status = "已確認時段";
       bk.confirmedSlot = `${chosen.date} ${cleanPeriod}`;
 
-      appState.workouts.push({
+      const newSelfWk = {
         workoutId: "WK-" + Date.now(),
         studentName: bk.studentName,
         partnerName: "",
@@ -3898,7 +3907,9 @@
         status: "已確認準時",
         deducted: false,
         items: []
-      });
+      };
+      appState.workouts.push(newSelfWk);
+      await postToGAS({ action: "save_workout", workout: newSelfWk });
 
       if (bk.rowIndex) {
         await postToGAS({
@@ -4376,6 +4387,7 @@
         record: {
           date: rec.date,
           studentName: rec.studentName,
+          weightSource: rec.weightSource || "inbody",
           weight: rec.weight,
           smm: rec.smm,
           pbf: rec.pbf
@@ -4706,6 +4718,7 @@
       const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
       if (!stu) return;
       editingAssessmentId = null;
+      editingAssessmentOrigDate = "";
       draftAssessReportImage = "";
       draftPosturePhotos = { side: "", front: "", back: "" };
       document.getElementById("assessModalTitle").textContent = `新增動作評估｜${stu.name}`;
@@ -4733,6 +4746,7 @@
       const target = appState.assessments.find(a => a.assessId === assessId);
       if (!target) return;
       editingAssessmentId = assessId;
+      editingAssessmentOrigDate = target.date || "";
       draftAssessReportImage = target.reportImageUrl || "";
       draftPosturePhotos = {
         side: target.sidePhotoUrl || "",
@@ -4812,6 +4826,7 @@
         action: "save_assessment",
         assessment: {
           date: dateVal,
+          origDate: editingAssessmentOrigDate || "",
           title: titleVal,
           studentName: stu.name,
           breathingNote,
@@ -4840,11 +4855,11 @@
         pelvisNote,
         nextPlanNote,
         reportImageUrl: finalReportUrl,
-        sidePhotoUrl: draftPosturePhotos.side,
+        sidePhotoUrl: res.sidePhotoUrl || draftPosturePhotos.side,
         sideNote: sideNoteVal,
-        frontPhotoUrl: draftPosturePhotos.front,
+        frontPhotoUrl: res.frontPhotoUrl || draftPosturePhotos.front,
         frontNote: frontNoteVal,
-        backPhotoUrl: draftPosturePhotos.back,
+        backPhotoUrl: res.backPhotoUrl || draftPosturePhotos.back,
         backNote: backNoteVal
       };
 
@@ -4879,6 +4894,7 @@
       const stu = appState.students.find(s => s.studentId === appState.selectedStudentId);
       if (!stu) return;
       editingInbodyRecordId = null;
+      editingInbodyOrigDate = "";
       draftInbodyImage = "";
       document.getElementById("inbodyModalTitle").textContent = `新增 InBody 圖檔｜${stu.name}`;
       document.getElementById("btnSaveInbody").textContent = "儲存 InBody 圖檔與紀錄";
@@ -4896,6 +4912,7 @@
       const rec = appState.inbodyRecords.find(r => r.recordId === recordId);
       if (!rec) return;
       editingInbodyRecordId = recordId;
+      editingInbodyOrigDate = rec.date || "";
       draftInbodyImage = rec.reportImageUrl || "";
 
       document.getElementById("inbodyModalTitle").textContent = `編輯 InBody 紀錄｜${rec.studentName}`;
@@ -4946,6 +4963,7 @@
         action: "save_inbody",
         record: {
           date: dateVal,
+          origDate: editingInbodyOrigDate || "",
           studentName: stu.name,
           weightSource: "inbody",
           weight: isNaN(weight) ? "" : weight,

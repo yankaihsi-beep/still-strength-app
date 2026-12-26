@@ -2871,13 +2871,17 @@
         <h2 class="modal-title">首次登入學員驗證</h2>
       </div>
     </div>
-    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.55;">
-      請輸入您報名時登記的<strong>真實姓名</strong>與<strong>手機末三碼</strong>，系統將自動綁定您的專屬課表與剩餘堂數。
+    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.55;">
+      請輸入您報名時登記的<strong>真實姓名</strong>與<strong>手機末三碼</strong>，系統將自動綁定您的專屬課表、評估報告與剩餘堂數。
     </p>
+    <div style="background: var(--card-sub); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 12px;">
+      本系統為 STILL STRENGTH 專屬學員服務，若您剛加入官方 LINE 或尚未預約體驗，請直接回到聊天室聯繫我們預約體驗課。
+    </div>
     <input type="text" id="bindNameInput" class="form-input" placeholder="請輸入學員姓名（例：陳靜力）" style="margin-bottom: 10px;">
     <input type="tel" id="bindPhoneInput" class="form-input" maxlength="3" placeholder="手機末三碼（例：123）" style="margin-bottom: 10px;">
     <div id="bindErrorMsg" class="hidden" style="color: #B84A39; font-size: 13px; font-weight: 600; margin-bottom: 10px;"></div>
     <button type="button" class="btn-primary" id="bindSubmitBtn">完成驗證並進入系統</button>
+    <button type="button" class="btn-secondary" id="bindCloseLiffBtn" style="margin-top: 8px;">回到 LINE 聊天室</button>
   </div>
 </div>
 
@@ -3448,7 +3452,7 @@
     });
 
     if (Object.keys(newEquipData).length === 0) {
-      newEquipData["深蹲 (Squat)"] = {
+      newEquipData["深蹲"] = {
         defaultEquip: "槓鈴",
         cue: "足底三點踩穩，吸氣建立腹內壓後再啟動下蹲。",
         stage: "完成首次課表紀錄後將自動繪製負重成長曲線。",
@@ -4191,16 +4195,28 @@
 
     document.getElementById("displayStudentName").textContent = studentKey;
     document.getElementById("displayRoleBadge").textContent = student.role;
-    document.getElementById("primaryMetricLabel").textContent = student.metricLabel;
-    document.getElementById("primaryMetricValue").textContent = student.metricValue;
-    document.getElementById("primaryMetricSub").textContent = student.metricSub;
+    const isTrial = student.role === "體驗學員";
+    document.getElementById("primaryMetricLabel").textContent = isTrial ? "體驗方案" : student.metricLabel;
+    document.getElementById("primaryMetricValue").textContent = isTrial ? "評估專屬" : student.metricValue;
+    document.getElementById("primaryMetricSub").textContent = isTrial ? "可檢視動作評估與 InBody" : student.metricSub;
 
-    // 體驗學員鎖定不可預約自主訓練
+    // 體驗學員鎖定預約與自主訓練紀錄，專注檢視動作評估與 InBody
+    const nextWeekBtn = document.getElementById("openNextWeekBtn");
+    if (nextWeekBtn) {
+      nextWeekBtn.disabled = isTrial;
+      nextWeekBtn.style.opacity = isTrial ? "0.45" : "";
+      nextWeekBtn.textContent = isTrial ? "正式學員專屬" : "預約下週上課";
+    }
     const selfBtn = document.getElementById("openSelfSlotBtn");
     if (selfBtn) {
-      const isTrial = student.role === "體驗學員";
       selfBtn.disabled = isTrial;
       selfBtn.textContent = isTrial ? "體驗方案未開放" : "預約自主訓練";
+    }
+    const recordSelfBtn = document.getElementById("openRecordSelfBtn");
+    if (recordSelfBtn) {
+      recordSelfBtn.disabled = isTrial;
+      recordSelfBtn.style.opacity = isTrial ? "0.45" : "";
+      recordSelfBtn.textContent = isTrial ? "正式學員專屬" : "紀錄自主訓練";
     }
 
     renderNextBookingBlock(student);
@@ -4303,7 +4319,7 @@
               <div class="stepper-label">重量 (kg)</div>
               <div class="stepper-ctrl">
                 <button type="button" class="step-btn" data-act="w-dec" data-idx="${idx}">−</button>
-                <span class="step-val">${item.weight}</span>
+                <span class="step-val">${Number(item.weight) === 0 ? "徒手" : item.weight}</span>
                 <button type="button" class="step-btn" data-act="w-inc" data-idx="${idx}">+</button>
               </div>
             </div>
@@ -4507,7 +4523,11 @@
       })(),
       selfBookingState: latestSelfBk ? (latestSelfBk.approvedSlot ? "已確認時段" : (latestSelfBk.status || "審核中")) : "尚未預約",
       selfBookingText: latestSelfBk
-        ? (latestSelfBk.approvedSlot ? String(latestSelfBk.approvedSlot).trim() : "審核中（等待教練確認時段）")
+        ? (latestSelfBk.approvedSlot
+            ? String(latestSelfBk.approvedSlot).trim()
+            : (latestSelfBk.status === "已取消"
+                ? (latestSelfBk.coachReply || "教練已取消此次預約申請")
+                : "審核中（等待教練確認時段）"))
         : (stu.role === "體驗學員" ? "體驗方案未開放自主訓練" : "尚未預約自主訓練"),
       schedules: workouts
     };
@@ -4551,6 +4571,11 @@
     renderSelfEquipCapsules("槓鈴");
     const firstEx = document.getElementById("exerciseChartSelect")?.value;
     if (firstEx) renderStrengthChart(firstEx);
+
+    if (stu.role === "體驗學員") {
+      const assessBtn = document.querySelector('.dock-btn[data-target="tab-assessment"]');
+      if (assessBtn) assessBtn.click();
+    }
   }
 
   // 事件綁定
@@ -4785,7 +4810,9 @@
 
   function syncFloatingWeightDockVisibility() {
     const dockEl = document.getElementById("floatingWeightDock");
-    if (dockEl) dockEl.classList.toggle("hidden", isWeightDockHiddenToday(currentStudentKey));
+    const student = STUDENTS_DB[currentStudentKey];
+    const isTrial = student && student.role === "體驗學員";
+    if (dockEl) dockEl.classList.toggle("hidden", isTrial || isWeightDockHiddenToday(currentStudentKey));
   }
 
   function openFloatingWeightForm() {
@@ -5118,6 +5145,14 @@
     document.getElementById("apiSyncBadge").textContent = "已連線後台系統";
     applyCloudPayload(data);
     showToast(`歡迎回來，${data.student.name}！`);
+  });
+
+  document.getElementById("bindCloseLiffBtn")?.addEventListener("click", () => {
+    if (window.liff && typeof liff.isInClient === "function" && liff.isInClient()) {
+      liff.closeWindow();
+    } else {
+      showToast("請直接返回官方 LINE 聊天室聯繫我們預約體驗課");
+    }
   });
 
   document.querySelectorAll("[data-close]").forEach(btn => {
